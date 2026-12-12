@@ -46,3 +46,12 @@ describe('MyBookingsPage', () => {
     expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument()
   })
 })
+
+describe('MyBookingsPage stats', () => {
+  it('shows ₹0 spent (not "Free") when every booking is cancelled', async () => {
+    vi.mocked(bookingsApi.listMyBookings).mockResolvedValue([makeBooking({ status: 'CANCELLED' })])
+    renderPage()
+    expect(await screen.findByText('₹0')).toBeInTheDocument()
+    expect(screen.queryByText('Free')).not.toBeInTheDocument()
+  })
+})
