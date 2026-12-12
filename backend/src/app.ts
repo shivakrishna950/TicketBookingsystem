@@ -12,7 +12,7 @@ import { bookingRouter } from './modules/bookings/booking.routes';
 export function createApp() {
   const app = express();
   app.use(helmet());
-  app.use(cors({ origin: env.corsOrigin }));
+  app.use(cors({ origin: env.corsOrigins }));
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
