@@ -31,4 +31,9 @@ describe('BookingCard', () => {
     expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument()
     expect(screen.getByText(/event has started/i)).toBeInTheDocument()
   })
+
+  it("shows the event's picture as a thumbnail", () => {
+    render(<BookingCard booking={makeBooking({ event: makeEvent({ name: 'Jazz', imageUrl: '/api/events/e/image?v=3' }) })} onCancel={vi.fn()} />)
+    expect(screen.getByRole('img', { name: 'Jazz' })).toHaveAttribute('src', '/api/events/e/image?v=3')
+  })
 })

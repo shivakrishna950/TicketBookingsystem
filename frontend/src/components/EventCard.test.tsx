@@ -53,4 +53,14 @@ describe('EventCard', () => {
     expect(onAddSeats).toHaveBeenCalled()
     expect(onDelete).toHaveBeenCalled()
   })
+
+  it('shows the event picture when it has one', () => {
+    render(<EventCard event={makeEvent({ name: 'Jazz', imageUrl: '/api/events/e/image?v=2' })} isAdmin={false} {...handlers} />)
+    expect(screen.getByRole('img', { name: 'Jazz' })).toHaveAttribute('src', '/api/events/e/image?v=2')
+  })
+
+  it('falls back to the category artwork without a picture', () => {
+    render(<EventCard event={makeEvent({ imageUrl: null })} isAdmin={false} {...handlers} />)
+    expect(screen.queryByRole('img', { name: 'Indie Nights Live' })).not.toBeInTheDocument()
+  })
 })

@@ -13,6 +13,7 @@ export function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
     price: 500,
     seatsAvailable: 20,
     description: 'Live bands',
+    imageUrl: null,
     ...overrides,
   }
 }

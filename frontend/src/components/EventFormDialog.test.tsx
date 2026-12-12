@@ -4,8 +4,13 @@ import EventFormDialog from './EventFormDialog'
 import * as eventsApi from '../api/events'
 import { ApiError } from '../api/client'
 import { makeEvent } from '../test/fixtures'
+import * as imageLib from '../lib/image'
 
 vi.mock('../api/events')
+vi.mock('../lib/image', async (importOriginal) => ({
+  ...(await importOriginal<typeof imageLib>()),
+  prepareImage: vi.fn().mockResolvedValue('data:image/jpeg;base64,AAAA'),
+}))
 
 const futureLocal = (() => {
   const d = new Date(Date.now() + 7 * 86_400_000)
@@ -83,5 +88,45 @@ describe('EventFormDialog', () => {
 
     expect(eventsApi.updateEvent).toHaveBeenCalledWith(event.id, expect.objectContaining({ name: 'New', code: event.code }))
     expect(vi.mocked(eventsApi.updateEvent).mock.calls[0][1]).not.toHaveProperty('seatsAvailable')
+  })
+
+  it('uploads the chosen picture after creating the event', async () => {
+    const created = makeEvent({ id: 'new-id' })
+    const withPicture = { ...created, imageUrl: '/api/events/new-id/image?v=1' }
+    vi.mocked(eventsApi.createEvent).mockResolvedValue(created)
+    vi.mocked(eventsApi.uploadEventImage).mockResolvedValue(withPicture)
+    const onSaved = vi.fn()
+    render(<EventFormDialog onClose={vi.fn()} onSaved={onSaved} />)
+
+    await fillValidForm()
+    await userEvent.upload(screen.getByLabelText(/event picture/i), new File(['x'], 'p.png', { type: 'image/png' }))
+    await userEvent.click(screen.getByRole('button', { name: /create event/i }))
+
+    expect(eventsApi.uploadEventImage).toHaveBeenCalledWith('new-id', 'data:image/jpeg;base64,AAAA')
+    expect(onSaved).toHaveBeenCalledWith(withPicture)
+  })
+
+  it('removes the picture when the admin clears it while editing', async () => {
+    const event = makeEvent({ imageUrl: '/api/events/evt-1/image?v=1' })
+    vi.mocked(eventsApi.updateEvent).mockResolvedValue(event)
+    vi.mocked(eventsApi.removeEventImage).mockResolvedValue({ ...event, imageUrl: null })
+    render(<EventFormDialog event={event} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+    await userEvent.click(screen.getByRole('button', { name: /remove picture/i }))
+    await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
+
+    expect(eventsApi.removeEventImage).toHaveBeenCalledWith(event.id)
+    expect(eventsApi.uploadEventImage).not.toHaveBeenCalled()
+  })
+
+  it('does not touch the picture when it was not changed', async () => {
+    const event = makeEvent({ imageUrl: '/api/events/evt-1/image?v=1' })
+    vi.mocked(eventsApi.updateEvent).mockResolvedValue(event)
+    render(<EventFormDialog event={event} onClose={vi.fn()} onSaved={vi.fn()} />)
+
+    await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
+
+    expect(eventsApi.uploadEventImage).not.toHaveBeenCalled()
+    expect(eventsApi.removeEventImage).not.toHaveBeenCalled()
   })
 })
