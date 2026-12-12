@@ -26,10 +26,10 @@ export default function Modal({ title, onClose, children }: ModalProps) {
         className="card relative max-h-[90vh] w-full overflow-y-auto rounded-b-none p-6 shadow-2xl sm:max-w-lg sm:rounded-2xl"
       >
         <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-lg font-semibold text-white">
+          <h2 id={titleId} className="text-lg font-semibold text-fg">
             {title}
           </h2>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close">
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-muted hover:bg-subtle-2 hover:text-fg" aria-label="Close">
             ✕
           </button>
         </div>

@@ -36,13 +36,13 @@ export default function EventsPage() {
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600/40 via-fuchsia-700/30 to-accent-500/30 p-6 ring-1 ring-white/10 sm:p-10">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600/40 via-fuchsia-700/30 to-accent-500/30 p-6 ring-1 ring-line sm:p-10">
         <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent-500/20 blur-3xl" aria-hidden="true" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-brand-400">Hi {user?.name?.split(' ')[0]} 👋</p>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Discover upcoming events</h1>
-            <p className="max-w-xl text-slate-300">Concerts, conferences, sports and theatre near you. Pick your seats in seconds.</p>
+            <p className="text-sm font-medium text-brand-600 dark:text-brand-400">Hi {user?.name?.split(' ')[0]} 👋</p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">Discover upcoming events</h1>
+            <p className="max-w-xl text-soft">Concerts, conferences, sports and theatre near you. Pick your seats in seconds.</p>
           </div>
           {isAdmin && (
             <button type="button" className="btn-primary self-start sm:self-auto" onClick={() => setDialog({ kind: 'create' })}>
@@ -55,7 +55,7 @@ export default function EventsPage() {
       <SearchFilters onSearch={setFilters} />
 
       {!loading && events && (
-        <p className="text-sm text-slate-400" aria-live="polite">
+        <p className="text-sm text-muted" aria-live="polite">
           {events.length} {events.length === 1 ? 'event' : 'events'} {hasFilters ? 'match your filters' : 'coming up'}
         </p>
       )}

@@ -35,8 +35,8 @@ export default function AddSeatsDialog({ event, onClose, onSaved }: AddSeatsDial
   return (
     <Modal title={`Add seats · ${event.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <p className="text-sm text-slate-400">
-          Currently <span className="font-semibold text-white">{event.seatsAvailable}</span> seats available.
+        <p className="text-sm text-muted">
+          Currently <span className="font-semibold text-fg">{event.seatsAvailable}</span> seats available.
         </p>
         <div>
           <label htmlFor="seats-to-add" className="label">
@@ -45,14 +45,14 @@ export default function AddSeatsDialog({ event, onClose, onSaved }: AddSeatsDial
           <input id="seats-to-add" type="number" min={1} step={1} className="input" value={value} onChange={(e) => setValue(e.target.value)} autoFocus />
           <p className="mt-1 min-h-5 text-sm">
             {value.trim() === '' ? null : valid ? (
-              <span className="text-emerald-300">New total: {event.seatsAvailable + seats}</span>
+              <span className="text-emerald-700 dark:text-emerald-300">New total: {event.seatsAvailable + seats}</span>
             ) : (
-              <span className="text-rose-400">Enter a whole number of at least 1</span>
+              <span className="text-rose-600 dark:text-rose-400">Enter a whole number of at least 1</span>
             )}
           </p>
         </div>
         {error && (
-          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-300">
+          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">
             {error}
           </p>
         )}

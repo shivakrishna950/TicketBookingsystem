@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import RegisterPage from './RegisterPage'
 import { AuthProvider } from '../context/AuthContext'
+import { ThemeProvider } from '../context/ThemeProvider'
 import * as authApi from '../api/auth'
 
 vi.mock('../api/auth')
 
 function renderRegister() {
   render(
+    <ThemeProvider>
     <AuthProvider>
       <MemoryRouter initialEntries={['/register']}>
         <Routes>
@@ -16,7 +18,8 @@ function renderRegister() {
           <Route path="/" element={<p>Events home</p>} />
         </Routes>
       </MemoryRouter>
-    </AuthProvider>,
+    </AuthProvider>
+    </ThemeProvider>,
   )
 }
 

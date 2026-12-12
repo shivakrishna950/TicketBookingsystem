@@ -135,8 +135,8 @@ export default function EventFormDialog({ event, onClose, onSaved }: EventFormDi
           <input {...inputProps('price')} type="number" min={0} step="0.01" inputMode="decimal" />
         </FormField>
         {isEdit ? (
-          <div className="rounded-xl bg-white/5 p-3 text-xs text-slate-400">
-            <p className="font-medium text-slate-300">{event!.seatsAvailable} seats available</p>
+          <div className="rounded-xl bg-subtle p-3 text-xs text-muted">
+            <p className="font-medium text-soft">{event!.seatsAvailable} seats available</p>
             Use “Add seats” on the event card to release more.
           </div>
         ) : (
@@ -149,7 +149,7 @@ export default function EventFormDialog({ event, onClose, onSaved }: EventFormDi
         </FormField>
 
         {serverError && (
-          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-300 sm:col-span-2">
+          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300 sm:col-span-2">
             {serverError}
           </p>
         )}

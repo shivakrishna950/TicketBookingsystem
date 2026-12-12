@@ -43,7 +43,7 @@ export default function SearchFilters({ onSearch }: { onSearch: (filters: EventF
           <label htmlFor="filter-q" className="sr-only">
             Search
           </label>
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" aria-hidden="true">
             🔍
           </span>
           <input id="filter-q" className="input pl-10" placeholder="Search by event name or venue…" value={filters.q} onChange={set('q')} />
@@ -99,7 +99,7 @@ export default function SearchFilters({ onSearch }: { onSearch: (filters: EventF
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-rose-400">
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           {error}
         </p>
       )}

@@ -45,10 +45,10 @@ export default function BookTicketsDialog({ event, onClose, onBooked }: BookTick
   return (
     <Modal title={`Book tickets · ${event.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        <div className="rounded-xl bg-white/5 p-4 text-sm text-slate-300">
+        <div className="rounded-xl bg-subtle p-4 text-sm text-soft">
           <p>{formatDateTime(event.startsAt)}</p>
           <p>{event.venue}</p>
-          <p className="mt-1 text-slate-400">
+          <p className="mt-1 text-muted">
             {formatPrice(event.price)} per ticket · {event.seatsAvailable} seats left
           </p>
         </div>
@@ -84,18 +84,18 @@ export default function BookTicketsDialog({ event, onClose, onBooked }: BookTick
               +
             </button>
           </div>
-          <p id="tickets-error" className="mt-1 min-h-5 text-sm text-rose-400">
+          <p id="tickets-error" className="mt-1 min-h-5 text-sm text-rose-600 dark:text-rose-400">
             {error}
           </p>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-white/10 p-4">
-          <span className="text-slate-400">Total</span>
-          <span className="text-2xl font-bold text-white">{error ? '—' : formatPrice(event.price * tickets)}</span>
+        <div className="flex items-center justify-between rounded-xl border border-line p-4">
+          <span className="text-muted">Total</span>
+          <span className="text-2xl font-bold text-fg">{error ? '—' : formatPrice(event.price * tickets)}</span>
         </div>
 
         {serverError && (
-          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-300">
+          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">
             {serverError}
           </p>
         )}

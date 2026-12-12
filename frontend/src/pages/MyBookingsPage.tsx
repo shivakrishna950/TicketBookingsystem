@@ -35,8 +35,8 @@ export default function MyBookingsPage() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-white">My bookings</h1>
-        <p className="text-slate-400">Your tickets, past and upcoming. You can cancel any confirmed booking before the event starts.</p>
+        <h1 className="text-3xl font-bold text-fg">My bookings</h1>
+        <p className="text-muted">Your tickets, past and upcoming. You can cancel any confirmed booking before the event starts.</p>
       </header>
 
       {bookings && bookings.length > 0 && (
@@ -47,8 +47,8 @@ export default function MyBookingsPage() {
             ['Total spent', formatAmount(stats.spent)],
           ].map(([label, value]) => (
             <div key={label} className="card p-4">
-              <dt className="text-xs uppercase tracking-wide text-slate-400">{label}</dt>
-              <dd className="mt-1 text-xl font-bold text-white sm:text-2xl">{value}</dd>
+              <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+              <dd className="mt-1 text-xl font-bold text-fg sm:text-2xl">{value}</dd>
             </div>
           ))}
         </dl>
@@ -66,7 +66,7 @@ export default function MyBookingsPage() {
         <EmptyState icon="🎫" title="No bookings yet">
           <p>
             When you book tickets they will appear here.{' '}
-            <Link to="/" className="font-medium text-brand-400 hover:underline">
+            <Link to="/" className="font-medium text-brand-600 dark:text-brand-400 hover:underline">
               Browse events
             </Link>
           </p>

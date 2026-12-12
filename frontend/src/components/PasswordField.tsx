@@ -21,7 +21,7 @@ export default function PasswordField({ id, label, error, hint, ...input }: Pass
         <input
           id={id}
           type={visible ? 'text' : 'password'}
-          className={`input pl-10 pr-10 ${error ? 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/20' : ''}`}
+          className={`input pl-10 pr-10`}
           {...input}
         />
         <button

@@ -1,8 +1,22 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import { CalendarDays, LogOut, Ticket } from 'lucide-react'
 import { useAuth } from '../context/auth-context'
+import Logo from './Logo'
+import ThemeToggle from './ThemeToggle'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'}`
+  `inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${
+    isActive ? 'bg-brand-500/10 text-brand-700 dark:text-brand-400' : 'text-muted hover:bg-subtle hover:text-fg'
+  }`
+
+function initials(name = '') {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join('')
+}
 
 export default function Navbar() {
   const { user, isAdmin, logout } = useAuth()
@@ -14,30 +28,38 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/80 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas/75 backdrop-blur-xl">
       <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6" aria-label="Main">
-        <NavLink to="/" className="text-xl font-extrabold tracking-tight">
-          <span aria-hidden="true">🎟️ </span>
-          <span className="bg-gradient-to-r from-brand-400 to-accent-500 bg-clip-text text-transparent">Eventra</span>
+        <NavLink to="/" aria-label="Eventra home">
+          <Logo />
         </NavLink>
 
         <div className="order-3 flex w-full gap-1 sm:order-none sm:w-auto">
           <NavLink to="/" end className={linkClass}>
-            Events
+            <CalendarDays className="h-4 w-4" aria-hidden="true" /> Events
           </NavLink>
           <NavLink to="/bookings" className={linkClass}>
-            My bookings
+            <Ticket className="h-4 w-4" aria-hidden="true" /> My bookings
           </NavLink>
         </div>
 
-        <div className="ml-auto flex items-center gap-3">
-          <div className="hidden text-right sm:block">
-            <p className="text-sm font-medium text-white">{user?.name}</p>
-            <p className="text-xs text-slate-500">{user?.email}</p>
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface py-1 pl-1 pr-3 shadow-sm">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-xs font-bold text-white" aria-hidden="true">
+              {initials(user?.name)}
+            </span>
+            <div className="hidden leading-tight sm:block">
+              <p className="text-sm font-semibold text-fg">{user?.name}</p>
+              <p className="text-xs text-muted">{isAdmin ? 'Administrator' : user?.email}</p>
+            </div>
+            {isAdmin && (
+              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-amber-500/30 dark:text-amber-300">Admin</span>
+            )}
           </div>
-          {isAdmin && <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300 ring-1 ring-amber-500/30">Admin</span>}
-          <button type="button" className="btn-secondary px-3 py-1.5" onClick={handleLogout}>
-            Log out
+          <button type="button" className="btn-secondary h-9 px-3" onClick={handleLogout} aria-label="Log out" title="Log out">
+            <LogOut className="h-4 w-4" />
+            <span className="hidden md:inline">Log out</span>
           </button>
         </div>
       </nav>

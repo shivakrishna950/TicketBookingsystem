@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import LoginPage from './LoginPage'
 import { AuthProvider } from '../context/AuthContext'
+import { ThemeProvider } from '../context/ThemeProvider'
 import * as authApi from '../api/auth'
 import { ApiError } from '../api/client'
 
@@ -10,6 +11,7 @@ vi.mock('../api/auth')
 
 function renderLogin() {
   render(
+    <ThemeProvider>
     <AuthProvider>
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
@@ -17,7 +19,8 @@ function renderLogin() {
           <Route path="/" element={<p>Events home</p>} />
         </Routes>
       </MemoryRouter>
-    </AuthProvider>,
+    </AuthProvider>
+    </ThemeProvider>,
   )
 }
 
