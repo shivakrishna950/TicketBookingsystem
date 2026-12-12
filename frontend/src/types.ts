@@ -28,6 +28,8 @@ export interface EventItem {
   price: number
   seatsAvailable: number
   description: string | null
+  /** Relative, versioned URL of the event picture, or null. */
+  imageUrl: string | null
 }
 
 export interface Booking {
@@ -37,7 +39,7 @@ export interface Booking {
   status: BookingStatus
   bookedAt: string
   cancelledAt: string | null
-  event: Pick<EventItem, 'id' | 'code' | 'name' | 'venue' | 'category' | 'startsAt' | 'price'>
+  event: Pick<EventItem, 'id' | 'code' | 'name' | 'venue' | 'category' | 'startsAt' | 'price' | 'imageUrl'>
 }
 
 export interface EventFilters {
@@ -49,4 +51,4 @@ export interface EventFilters {
   maxPrice?: string
 }
 
-export type EventInput = Omit<EventItem, 'id' | 'description'> & { description?: string }
+export type EventInput = Omit<EventItem, 'id' | 'description' | 'imageUrl'> & { description?: string }

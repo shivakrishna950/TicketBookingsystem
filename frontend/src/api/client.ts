@@ -4,6 +4,11 @@
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 export const TOKEN_KEY = 'eventra.token'
 
+/** Absolute URL for a path served by the API (e.g. an event picture used in <img src>). */
+export function assetUrl(path: string): string {
+  return path.startsWith('/') ? `${BASE_URL}${path}` : path
+}
+
 /** An error response from the API (or a network failure, status 0). */
 export class ApiError extends Error {
   readonly status: number

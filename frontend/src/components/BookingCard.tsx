@@ -1,4 +1,5 @@
 import type { Booking } from '../types'
+import { assetUrl } from '../api/client'
 import { canCancelBooking, hasStarted } from '../lib/eventRules'
 import { formatAmount, formatDateTime } from '../lib/format'
 import CategoryBadge from './CategoryBadge'
@@ -17,9 +18,13 @@ export default function BookingCard({ booking, onCancel }: BookingCardProps) {
 
   return (
     <article className={`card flex flex-col gap-4 p-5 sm:flex-row sm:items-center ${cancelled ? 'opacity-60' : ''}`}>
-      <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-2xl ${categoryStyles[event.category].gradient}`} aria-hidden="true">
-        {categoryStyles[event.category].icon}
-      </div>
+      {event.imageUrl ? (
+        <img src={assetUrl(event.imageUrl)} alt={event.name} loading="lazy" className="h-20 w-full shrink-0 rounded-xl object-cover sm:w-28" />
+      ) : (
+        <div className={`flex h-20 w-full shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-3xl sm:w-28 ${categoryStyles[event.category].gradient}`} aria-hidden="true">
+          {categoryStyles[event.category].icon}
+        </div>
+      )}
 
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-2">

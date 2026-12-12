@@ -1,4 +1,6 @@
+import { CalendarDays, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
 import type { EventItem } from '../types'
+import { assetUrl } from '../api/client'
 import { bookingBlockReason } from '../lib/eventRules'
 import { formatDateTime, formatPrice } from '../lib/format'
 import CategoryBadge from './CategoryBadge'
@@ -26,30 +28,35 @@ export default function EventCard({ event, isAdmin, onBook, onEdit, onDelete, on
 
   return (
     <article className="card group flex flex-col overflow-hidden transition hover:-translate-y-1 hover:border-line-strong hover:shadow-xl hover:shadow-brand-500/10">
-      <div className={`relative flex h-28 items-end bg-gradient-to-br p-4 ${style.gradient}`}>
-        <span className="absolute right-4 top-3 text-4xl opacity-80 transition group-hover:scale-110" aria-hidden="true">
-          {style.icon}
-        </span>
-        <span className="rounded-md bg-black/30 px-2 py-0.5 font-mono text-xs text-white/90">{event.code}</span>
+      <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${style.gradient}`}>
+        {event.imageUrl ? (
+          <img src={assetUrl(event.imageUrl)} alt={event.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        ) : (
+          <span className="absolute inset-0 flex items-center justify-center text-6xl opacity-90 drop-shadow-lg transition duration-500 group-hover:scale-110" aria-hidden="true">
+            {style.icon}
+          </span>
+        )}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/10" />
+        <span className="absolute left-3 top-3 rounded-md bg-black/40 px-2 py-0.5 font-mono text-xs text-white/90 backdrop-blur">{event.code}</span>
+        <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-slate-900 shadow-lg">{formatPrice(event.price)}</span>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex items-center justify-between gap-2">
+        <div>
           <CategoryBadge category={event.category} />
-          <span className="text-lg font-bold text-fg">{formatPrice(event.price)}</span>
         </div>
 
         <h3 className="text-lg font-semibold leading-tight text-fg">{event.name}</h3>
 
         <dl className="space-y-1 text-sm text-muted">
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <dt className="sr-only">When</dt>
-            <span aria-hidden="true">📅</span>
+            <CalendarDays className="h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
             <dd>{formatDateTime(event.startsAt)}</dd>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <dt className="sr-only">Where</dt>
-            <span aria-hidden="true">📍</span>
+            <MapPin className="h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
             <dd>{event.venue}</dd>
           </div>
         </dl>
@@ -68,13 +75,13 @@ export default function EventCard({ event, isAdmin, onBook, onEdit, onDelete, on
         {isAdmin && (
           <div className="flex flex-wrap gap-2 border-t border-line pt-3">
             <button type="button" className="btn-secondary flex-1 px-2 py-1.5 text-xs" onClick={() => onEdit(event)}>
-              Edit
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
             </button>
             <button type="button" className="btn-secondary flex-1 px-2 py-1.5 text-xs" onClick={() => onAddSeats(event)}>
-              Add seats
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add seats
             </button>
             <button type="button" className="btn-danger flex-1 px-2 py-1.5 text-xs" onClick={() => onDelete(event)}>
-              Delete
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Delete
             </button>
           </div>
         )}

@@ -1,16 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { CATEGORIES, type Category, type EventItem } from '../types'
-import { createEvent, updateEvent } from '../api/events'
+import { createEvent, removeEventImage, updateEvent, uploadEventImage } from '../api/events'
 import { formatCategory } from '../lib/format'
 import { toLocalInputValue } from '../lib/dates'
 import FormField from './FormField'
 import Modal from './Modal'
+import ImagePicker from './ImagePicker'
 
 interface EventFormDialogProps {
   /** The event to edit; omit to create a new one. */
   event?: EventItem
   onClose: () => void
-  onSaved: (event: EventItem) => void
+  /** Called with the saved event, plus a warning if the event saved but its picture did not. */
+  onSaved: (event: EventItem, warning?: string) => void
 }
 
 interface FormValues {
@@ -67,6 +69,8 @@ export default function EventFormDialog({ event, onClose, onSaved }: EventFormDi
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [image, setImage] = useState<string | null>(event?.imageUrl ?? null)
+  const imageChanged = image !== (event?.imageUrl ?? null)
 
   const set = (field: keyof FormValues) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [field]: e.target.value }))
 
@@ -90,7 +94,13 @@ export default function EventFormDialog({ event, onClose, onSaved }: EventFormDi
     setServerError(null)
     try {
       const saved = event ? await updateEvent(event.id, payload) : await createEvent({ ...payload, seatsAvailable: Number(values.seatsAvailable) })
-      onSaved(saved)
+      if (!imageChanged) return onSaved(saved)
+      // The event itself is saved at this point; a failed picture upload is reported, not fatal.
+      try {
+        onSaved(image ? await uploadEventImage(saved.id, image) : await removeEventImage(saved.id))
+      } catch (err) {
+        onSaved(saved, `The event was saved, but the picture could not be updated: ${(err as Error).message}`)
+      }
     } catch (err) {
       setServerError((err as Error).message)
     } finally {
@@ -144,6 +154,9 @@ export default function EventFormDialog({ event, onClose, onSaved }: EventFormDi
             <input {...inputProps('seatsAvailable')} type="number" min={0} step={1} inputMode="numeric" />
           </FormField>
         )}
+        <div className="sm:col-span-2">
+          <ImagePicker value={image} onChange={setImage} />
+        </div>
         <FormField id="event-description" label="Description (optional)" className="sm:col-span-2">
           <textarea {...inputProps('description')} rows={3} />
         </FormField>

@@ -29,3 +29,9 @@ export const deleteEvent = (id: string) => apiRequest<void>(`/api/events/${id}`,
 
 export const addSeats = (id: string, seats: number) =>
   apiRequest<EventItem>(`/api/events/${id}/add-seats`, { method: 'POST', body: { seats } })
+
+/** Uploads a picture (data URL from prepareImage) and returns the updated event. */
+export const uploadEventImage = (id: string, image: string) =>
+  apiRequest<EventItem>(`/api/events/${id}/image`, { method: 'PUT', body: { image } })
+
+export const removeEventImage = (id: string) => apiRequest<EventItem>(`/api/events/${id}/image`, { method: 'DELETE' })

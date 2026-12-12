@@ -12,6 +12,7 @@ const event = (overrides: Partial<EventItem> = {}): EventItem => ({
   price: 100,
   seatsAvailable: 10,
   description: null,
+  imageUrl: null,
   ...overrides,
 })
 const booking = (overrides: Partial<Booking> = {}): Booking => ({
