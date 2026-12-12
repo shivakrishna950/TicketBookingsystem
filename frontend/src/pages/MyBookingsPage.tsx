@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Booking } from '../types'
 import { cancelBooking, listMyBookings } from '../api/bookings'
 import { canCancelBooking } from '../lib/eventRules'
-import { formatPrice } from '../lib/format'
+import { formatAmount } from '../lib/format'
 import BookingCard from '../components/BookingCard'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { EmptyState, ErrorState } from '../components/StateViews'
@@ -57,7 +57,7 @@ export default function MyBookingsPage() {
           {[
             ['Upcoming', String(stats.upcoming)],
             ['Active tickets', String(stats.tickets)],
-            ['Total spent', formatPrice(stats.spent)],
+            ['Total spent', formatAmount(stats.spent)],
           ].map(([label, value]) => (
             <div key={label} className="card p-4">
               <dt className="text-xs uppercase tracking-wide text-slate-400">{label}</dt>

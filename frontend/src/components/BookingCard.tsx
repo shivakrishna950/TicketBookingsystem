@@ -1,6 +1,6 @@
 import type { Booking } from '../types'
 import { canCancelBooking, hasStarted } from '../lib/eventRules'
-import { formatDateTime, formatPrice } from '../lib/format'
+import { formatAmount, formatDateTime } from '../lib/format'
 import CategoryBadge, { categoryStyles } from './CategoryBadge'
 
 interface BookingCardProps {
@@ -44,7 +44,7 @@ export default function BookingCard({ booking, onCancel }: BookingCardProps) {
       <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
         <div className="text-right">
           <p className="text-sm text-slate-400">{booking.tickets === 1 ? '1 ticket' : `${booking.tickets} tickets`}</p>
-          <p className="text-lg font-bold text-white">{formatPrice(booking.totalPrice)}</p>
+          <p className="text-lg font-bold text-white">{formatAmount(booking.totalPrice)}</p>
         </div>
         {canCancelBooking(booking) ? (
           <button type="button" className="btn-danger px-3 py-1.5 text-xs" onClick={() => onCancel(booking)}>
