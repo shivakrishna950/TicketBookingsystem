@@ -145,3 +145,83 @@
     transform: none !important;
   }
 }
+
+/* Kitten mascot (components/Mascot.tsx). */
+.mascot-peek {
+  animation: mascot-peek 7s ease-in-out both;
+}
+.mascot-walk-right {
+  animation: mascot-walk-right 15s linear both;
+}
+.mascot-walk-left {
+  animation: mascot-walk-left 15s linear both;
+}
+.mascot-hop {
+  animation: mascot-hop 0.45s ease-in-out infinite alternate;
+}
+.mascot-look {
+  animation: mascot-look 7s ease-in-out both;
+  transform-origin: 50% 100%;
+}
+.mascot-tail {
+  transform-box: view-box;
+  transform-origin: 70px 82px;
+  animation: mascot-wag 1.1s ease-in-out infinite alternate;
+}
+.mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-blink 3.6s infinite;
+}
+.mascot-heart {
+  position: absolute;
+  left: 50%;
+  top: -0.25rem;
+  color: #ec4899;
+  font-size: 1.1rem;
+  opacity: 0;
+  animation: mascot-heart 7s ease-out both;
+}
+@keyframes mascot-peek {
+  0% { transform: translateY(110%); }
+  14% { transform: translateY(38%); }
+  40% { transform: translateY(38%); }
+  44% { transform: translateY(28%); }
+  48% { transform: translateY(38%); }
+  82% { transform: translateY(38%); }
+  100% { transform: translateY(110%); }
+}
+@keyframes mascot-look {
+  0%, 20% { transform: rotate(0deg); }
+  28%, 36% { transform: rotate(-9deg); }
+  50%, 60% { transform: rotate(9deg); }
+  70%, 100% { transform: rotate(0deg); }
+}
+@keyframes mascot-walk-right {
+  0% { transform: translateX(-120px); }
+  42%, 58% { transform: translateX(calc(50vw - 48px)); }
+  100% { transform: translateX(calc(100vw + 20px)); }
+}
+@keyframes mascot-walk-left {
+  0% { transform: translateX(calc(100vw + 20px)) scaleX(-1); }
+  42%, 58% { transform: translateX(calc(50vw - 48px)) scaleX(-1); }
+  100% { transform: translateX(-120px) scaleX(-1); }
+}
+@keyframes mascot-hop {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+@keyframes mascot-wag {
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(14deg); }
+}
+@keyframes mascot-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+@keyframes mascot-heart {
+  0%, 38% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+  46% { opacity: 1; transform: translate(-50%, -14px) scale(1.1); }
+  64% { opacity: 0; transform: translate(-50%, -30px) scale(1); }
+  100% { opacity: 0; }
+}

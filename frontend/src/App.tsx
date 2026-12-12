@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import EventsPage from './pages/EventsPage'
 import MyBookingsPage from './pages/MyBookingsPage'
+import Mascot from './components/Mascot'
 
 /** Login and register are only for visitors; logged-in users go straight to the events. */
 function GuestOnly({ children }: { children: React.ReactElement }) {
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
+        <Mascot />
       </ToastProvider>
     </AuthProvider>
     </ThemeProvider>

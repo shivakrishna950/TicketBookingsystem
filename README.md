@@ -49,6 +49,8 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 
 **3D effects**: event cards and the dashboard banner tilt toward the mouse in 3D with a soft light glare, and the tickets on the login page sit at different depths so they move with parallax. It's pure CSS 3D transforms driven by a small tested hook, with no extra library and no re-render per mouse move. It is switched off on touch screens and for people who set "reduce motion".
 
+**Kitten mascot**: every 25 to 60 seconds a small hand-drawn SVG kitten peeks up from the bottom of the screen (looks around, blinks, a heart pops up) or strolls across it wagging its tail, then disappears. It is purely decorative: hidden from screen readers, clicks pass through it, it sits below dialogs and toasts, and it never appears for people who set "reduce motion".
+
 **UX details**: responsive layout from phone to desktop, skeleton loading states, empty and error states with a retry button, toast notifications, accessible dialogs (Escape to close, labelled fields, `role="alert"` errors), and native date pickers that match the theme.
 
 ---
