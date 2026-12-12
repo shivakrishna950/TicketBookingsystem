@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Booking } from '../types'
 import { cancelBooking, listMyBookings } from '../api/bookings'
@@ -7,26 +7,13 @@ import { formatAmount } from '../lib/format'
 import BookingCard from '../components/BookingCard'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { EmptyState, ErrorState } from '../components/StateViews'
-import { useToast } from '../components/Toast'
+import { useToast } from '../hooks/useToast'
+import { useAsyncData } from '../hooks/useAsyncData'
 
 export default function MyBookingsPage() {
   const toast = useToast()
-  const [bookings, setBookings] = useState<Booking[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { data: bookings, error, loading, reload, setData: setBookings } = useAsyncData(listMyBookings)
   const [toCancel, setToCancel] = useState<Booking | null>(null)
-
-  const load = useCallback(async () => {
-    setError(null)
-    try {
-      setBookings(await listMyBookings())
-    } catch (err) {
-      setError((err as Error).message)
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
 
   const stats = useMemo(() => {
     const active = (bookings ?? []).filter((b) => b.status === 'CONFIRMED')
@@ -40,7 +27,7 @@ export default function MyBookingsPage() {
   async function confirmCancel() {
     if (!toCancel) return
     const updated = await cancelBooking(toCancel.id)
-    setBookings((current) => current?.map((b) => (b.id === updated.id ? updated : b)) ?? null)
+    setBookings((current) => current.map((b) => (b.id === updated.id ? updated : b)))
     setToCancel(null)
     toast(`Booking for ${updated.event.name} cancelled. ${updated.tickets} seat(s) released.`)
   }
@@ -68,8 +55,8 @@ export default function MyBookingsPage() {
       )}
 
       {error ? (
-        <ErrorState message={error} onRetry={load} />
-      ) : bookings === null ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : loading || !bookings ? (
         <div className="space-y-3" role="status" aria-label="Loading">
           {[0, 1, 2].map((i) => (
             <div key={i} className="card h-24 animate-pulse" />

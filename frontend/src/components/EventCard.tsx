@@ -1,7 +1,8 @@
 import type { EventItem } from '../types'
 import { bookingBlockReason } from '../lib/eventRules'
 import { formatDateTime, formatPrice } from '../lib/format'
-import CategoryBadge, { categoryStyles } from './CategoryBadge'
+import CategoryBadge from './CategoryBadge'
+import { categoryStyles } from '../lib/categoryStyles'
 
 interface EventCardProps {
   event: EventItem

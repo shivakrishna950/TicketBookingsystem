@@ -1,7 +1,8 @@
 import type { Booking } from '../types'
 import { canCancelBooking, hasStarted } from '../lib/eventRules'
 import { formatAmount, formatDateTime } from '../lib/format'
-import CategoryBadge, { categoryStyles } from './CategoryBadge'
+import CategoryBadge from './CategoryBadge'
+import { categoryStyles } from '../lib/categoryStyles'
 
 interface BookingCardProps {
   booking: Booking

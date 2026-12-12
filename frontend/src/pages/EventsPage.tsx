@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { EventFilters, EventItem } from '../types'
 import { deleteEvent, searchEvents } from '../api/events'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/auth-context'
 import EventCard from '../components/EventCard'
 import SearchFilters from '../components/SearchFilters'
 import BookTicketsDialog from '../components/BookTicketsDialog'
@@ -9,7 +9,8 @@ import EventFormDialog from '../components/EventFormDialog'
 import AddSeatsDialog from '../components/AddSeatsDialog'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { EmptyState, ErrorState, LoadingGrid } from '../components/StateViews'
-import { useToast } from '../components/Toast'
+import { useToast } from '../hooks/useToast'
+import { useAsyncData } from '../hooks/useAsyncData'
 
 /** Which dialog is open, and for which event. */
 type DialogState =
@@ -25,26 +26,12 @@ export default function EventsPage() {
   const { user, isAdmin } = useAuth()
   const toast = useToast()
   const [filters, setFilters] = useState<EventFilters>({})
-  const [events, setEvents] = useState<EventItem[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [dialog, setDialog] = useState<DialogState>(null)
-
-  const load = useCallback(async () => {
-    setError(null)
-    setEvents(null)
-    try {
-      setEvents(await searchEvents(filters))
-    } catch (err) {
-      setError((err as Error).message)
-    }
-  }, [filters])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const loadEvents = useCallback(() => searchEvents(filters), [filters])
+  const { data: events, error, loading, reload, setData: setEvents } = useAsyncData(loadEvents)
 
   const close = () => setDialog(null)
-  const replaceEvent = (updated: EventItem) => setEvents((list) => list?.map((e) => (e.id === updated.id ? updated : e)) ?? null)
+  const replaceEvent = (updated: EventItem) => setEvents((list) => list.map((e) => (e.id === updated.id ? updated : e)))
   const hasFilters = Object.keys(filters).length > 0
 
   return (
@@ -67,15 +54,15 @@ export default function EventsPage() {
 
       <SearchFilters onSearch={setFilters} />
 
-      {events && (
+      {!loading && events && (
         <p className="text-sm text-slate-400" aria-live="polite">
           {events.length} {events.length === 1 ? 'event' : 'events'} {hasFilters ? 'match your filters' : 'coming up'}
         </p>
       )}
 
       {error ? (
-        <ErrorState message={error} onRetry={load} />
-      ) : events === null ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : loading || !events ? (
         <LoadingGrid />
       ) : events.length === 0 ? (
         <EmptyState icon="🔭" title={hasFilters ? 'No events match your search' : 'No upcoming events yet'}>
@@ -114,7 +101,7 @@ export default function EventsPage() {
           onSaved={(event) => {
             close()
             toast(`Event “${event.name}” created.`)
-            load()
+            reload()
           }}
         />
       )}
@@ -125,7 +112,7 @@ export default function EventsPage() {
           onSaved={(event) => {
             close()
             toast(`Event “${event.name}” updated.`)
-            load()
+            reload()
           }}
         />
       )}
@@ -147,7 +134,7 @@ export default function EventsPage() {
           confirmLabel="Delete event"
           onConfirm={async () => {
             await deleteEvent(dialog.event.id)
-            setEvents((list) => list?.filter((e) => e.id !== dialog.event.id) ?? null)
+            setEvents((list) => list.filter((e) => e.id !== dialog.event.id))
             close()
             toast('Event deleted.')
           }}

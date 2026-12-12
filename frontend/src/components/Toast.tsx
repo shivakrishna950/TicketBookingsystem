@@ -1,13 +1,11 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
+import { ToastContext, type ToastKind } from '../hooks/useToast'
 
-type ToastKind = 'success' | 'error'
 interface Toast {
   id: number
   kind: ToastKind
   message: string
 }
-
-const ToastContext = createContext<((message: string, kind?: ToastKind) => void) | null>(null)
 
 /** Shows short-lived notifications in the corner of the screen. */
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -37,11 +35,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   )
-}
-
-const noop = () => {}
-
-/** Returns the toast function; a no-op outside a provider (e.g. in isolated component tests). */
-export function useToast() {
-  return useContext(ToastContext) ?? noop
 }
