@@ -47,6 +47,8 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 - **Event pictures**: drag and drop or choose a JPEG, PNG or WebP in the event form. The browser resizes it (max 1600 px, JPEG) before upload; the API checks the type by its file signature and limits it to 2 MB, stores it in PostgreSQL, and serves it with long-lived caching. Events without a picture show category artwork.
 - Server errors are shown in the dialog, e.g. `An event with code "CONC-001" already exists`.
 
+**3D effects**: event cards and the dashboard banner tilt toward the mouse in 3D with a soft light glare, and the tickets on the login page sit at different depths so they move with parallax. It's pure CSS 3D transforms driven by a small tested hook, with no extra library and no re-render per mouse move. It is switched off on touch screens and for people who set "reduce motion".
+
 **UX details**: responsive layout from phone to desktop, skeleton loading states, empty and error states with a retry button, toast notifications, accessible dialogs (Escape to close, labelled fields, `role="alert"` errors), and native date pickers that match the theme.
 
 ---

@@ -27,7 +27,7 @@ export default function EventCard({ event, isAdmin, onBook, onEdit, onDelete, on
   const lowStock = event.seatsAvailable > 0 && event.seatsAvailable <= 10
 
   return (
-    <article className="card group flex flex-col overflow-hidden transition hover:-translate-y-1 hover:border-line-strong hover:shadow-xl hover:shadow-brand-500/10">
+    <article className="card group flex h-full flex-col overflow-hidden transition hover:border-line-strong hover:shadow-xl hover:shadow-brand-500/10">
       <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${style.gradient}`}>
         {event.imageUrl ? (
           <img src={assetUrl(event.imageUrl)} alt={event.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
