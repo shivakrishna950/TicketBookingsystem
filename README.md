@@ -1,0 +1,232 @@
+# 🎟️ Eventra: Event Ticket Booking System
+
+Eventra is a full-stack event ticket booking app. Users sign up, browse and search upcoming concerts, conferences, sports matches and theatre shows, book tickets and manage their bookings. Admins create, edit and delete events and release more seats.
+
+It was built for the Incubyte TDD kata with **test-driven development**: the backend was written in Red → Green → Refactor steps, which you can follow in the commit history.
+
+| | |
+|---|---|
+| **Frontend** | React 19, TypeScript, Tailwind CSS v4, React Router, Vite |
+| **Backend** | Node.js, Express 5, TypeScript, Zod validation, JWT auth (bcrypt password hashing) |
+| **Database** | PostgreSQL 16 with the Prisma ORM and migrations |
+| **Tests** | Jest + Supertest (API, against a real PostgreSQL test database); Vitest + React Testing Library (UI) |
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Getting started](#getting-started)
+- [Running the tests](#running-the-tests)
+- [API reference](#api-reference)
+- [Business rules and design decisions](#business-rules-and-design-decisions)
+- [Project structure](#project-structure)
+- [My AI Usage](#my-ai-usage)
+
+---
+
+## Features
+
+**For everyone (logged in)**
+- Register and log in. Sessions use JWT access tokens.
+- A dashboard of all upcoming events, soonest first, with a colour scheme per category, a price and a live seat count ("4 seats left" turns amber when seats run low).
+- Search and filter by free text (name or venue), category, date range and price range.
+- A **Book** button with a ticket picker (− / + or type a number) and a live total. The button is disabled and labelled **Sold out** or **Event started** when booking isn't possible.
+- A **My bookings** page with stats (upcoming bookings, active tickets, total spent), status badges, and a **Cancel booking** button (with a confirmation step) only on bookings that can still be cancelled.
+
+**For admins**
+- Create events (the event code must be unique, ignoring case), edit event details, delete events, and add seats, all from dialogs on the dashboard.
+- Server errors are shown in the dialog, e.g. `An event with code "CONC-001" already exists`.
+
+**UX details**: responsive layout from phone to desktop, skeleton loading states, empty and error states with a retry button, toast notifications, accessible dialogs (Escape to close, labelled fields, `role="alert"` errors), and dark-themed native date pickers.
+
+---
+
+## Screenshots
+
+| | |
+|---|---|
+| **Events dashboard**<br>![Dashboard](docs/screenshots/02-events-dashboard.png) | **Search & filters**<br>![Search](docs/screenshots/03-search-filters.png) |
+| **Booking tickets**<br>![Booking dialog](docs/screenshots/04-booking-dialog.png) | **My bookings**<br>![My bookings](docs/screenshots/05-my-bookings.png) |
+| **Cancel with confirmation**<br>![Cancel](docs/screenshots/06-cancel-confirm.png) | **Cancelled booking**<br>![Cancelled](docs/screenshots/07-booking-cancelled.png) |
+| **Admin dashboard**<br>![Admin](docs/screenshots/09-admin-dashboard.png) | **Admin: duplicate code rejected**<br>![Duplicate](docs/screenshots/10-admin-create-duplicate.png) |
+| **Admin: add seats**<br>![Add seats](docs/screenshots/11-admin-add-seats.png) | **Admin: edit event**<br>![Edit](docs/screenshots/12-admin-edit.png) |
+| **Register**<br>![Register](docs/screenshots/01-register.png) | **Login error**<br>![Login](docs/screenshots/08-login-error.png) |
+| **Mobile: login**<br><img src="docs/screenshots/13-mobile-login.png" width="260"> | **Mobile: events**<br><img src="docs/screenshots/14-mobile-events.png" width="260"> |
+
+---
+
+## Getting started
+
+### Prerequisites
+- Node.js 20 or newer (developed on Node 22)
+- PostgreSQL 14 or newer. Either use the included Docker Compose file or a local install.
+
+### 1. Start PostgreSQL
+
+**Option A: Docker (recommended)**
+```bash
+docker compose up -d
+```
+This starts PostgreSQL on port 5432 with user and password `eventra`, and creates the `eventra` and `eventra_test` databases.
+
+**Option B: a local PostgreSQL install**
+```bash
+psql -U postgres -c "CREATE USER eventra WITH PASSWORD 'eventra' CREATEDB;"
+```
+```bash
+createdb -U postgres -O eventra eventra
+```
+```bash
+createdb -U postgres -O eventra eventra_test
+```
+
+### 2. Backend (API on http://localhost:4000)
+```bash
+cd backend
+npm install
+cp .env.example .env            # adjust if your database URL differs
+cp .env.test.example .env.test  # test database used by npm test
+npx prisma migrate deploy       # create the tables
+npm run db:seed                 # admin account + 8 sample events
+npm run dev
+```
+
+### 3. Frontend (app on http://localhost:5173)
+In a second terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+In development, Vite proxies `/api` to `http://localhost:4000`. For a separate deployment, set `VITE_API_URL` (see `frontend/.env.example`) and set `CORS_ORIGIN` in the backend `.env`.
+
+### 4. Log in
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@eventra.dev` | `Admin@12345` (set by `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env`) |
+| User | register a new account on the sign-up page | |
+
+### Production build
+```bash
+cd backend && npm run build && npm start
+```
+```bash
+cd frontend && npm run build   # static files in frontend/dist
+```
+
+---
+
+## Running the tests
+
+```bash
+cd backend && npm test             # or: npm run test:coverage
+```
+```bash
+cd frontend && npm test            # or: npm run test:coverage
+```
+
+| Suite | Result | Line coverage |
+|---|---|---|
+| Backend: Jest + Supertest, real PostgreSQL | **96 / 96 passed** | 98.2% |
+| Frontend: Vitest + React Testing Library | **56 / 56 passed** | 84.2% |
+
+The full output, including per-file coverage, is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
+
+The backend tests are integration tests: they call the real Express app over HTTP and check both the responses and the database. They cover real database behaviour, including unique constraints, transactions and row locking. One test fires two bookings at the same time and checks that the event is never oversold.
+
+---
+
+## API reference
+
+All endpoints except register and login need `Authorization: Bearer <token>`. Errors always look like `{ "error": { "message": "...", "details": { "field": "reason" } } }`.
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | Public | `{ name, email, password }` → `201 { user, token }` |
+| POST | `/api/auth/login` | Public | `{ email, password }` → `{ user, token }` |
+| GET | `/api/events` | User | Upcoming events, soonest first |
+| GET | `/api/events/search` | User | Query: `q`, `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` (all optional, combined with AND) |
+| GET | `/api/events/:id` | User | One event |
+| POST | `/api/events` | Admin | `{ code, name, venue, category, startsAt, price, seatsAvailable, description? }` |
+| PUT | `/api/events/:id` | Admin | Partial update of any field except `seatsAvailable` |
+| DELETE | `/api/events/:id` | Admin | `204`; `409` if the event has confirmed bookings |
+| POST | `/api/events/:id/book` | User | `{ "tickets": 2 }` → `201` booking |
+| POST | `/api/events/:id/add-seats` | Admin | `{ "seats": 50 }` → updated event |
+| GET | `/api/bookings/me` | User | The caller's bookings, newest first |
+| POST | `/api/bookings/:id/cancel` | Owner only | Cancels the booking and returns its seats |
+
+Status codes: `400` validation or business-rule violation · `401` missing or invalid token · `403` wrong role or not the owner · `404` not found (including malformed IDs) · `409` conflict (duplicate code, already cancelled, event has bookings).
+
+---
+
+## Business rules and design decisions
+
+| Rule | How it is enforced |
+|---|---|
+| **Unique event code** | Stored upper-case, so `rock-1` and `ROCK-1` clash. The service checks first, and a database `UNIQUE` index catches races (Prisma `P2002` → `409`). |
+| **Ticket count** | Zod requires a whole number of at least 1. The service compares it with the seats available inside the transaction. Invalid requests leave seats untouched. |
+| **No overselling** | Booking runs in a transaction that locks the event row with `SELECT … FOR UPDATE`, so concurrent bookings are handled one at a time. A test fires two bookings at once. |
+| **No past events** | Booking is refused once `startsAt` has passed. Creating or updating an event with a past date is also rejected. |
+| **Booking record** | Stores the user, event, tickets, `totalPrice` (price at booking time × tickets, as a `Decimal`, never recalculated), `bookedAt`, `status` and `cancelledAt`. |
+| **Cancellation** | Only the owner can cancel (admins can't either), only before the event starts, and only once. The booking row is locked so seats are returned exactly once, even under concurrent requests. |
+
+**Decisions where the brief left room**
+- **Admins are created only by the seed script.** Anyone could pick "admin" at sign-up if registration accepted a role, so any `role` sent to register is ignored.
+- **Event endpoints require login**, as the brief marks them "Protected". Visitors see the login page first.
+- **Seats change only through bookings, cancellations and `add-seats`.** `PUT` rejects `seatsAvailable`, so the count can't drift from actual bookings.
+- **Deleting an event with confirmed bookings is refused** (`409`), so customers never lose a booking without notice. Cancelled bookings are removed along with the event.
+- **The event list and search return upcoming events only**, which includes sold-out ones so the UI can show them as sold out.
+- **Money** is stored as PostgreSQL `DECIMAL` and shown in Indian rupees (₹). **Times** are stored in UTC and shown in the viewer's local time zone.
+- **A malformed ID returns `404`, not `400`**, because it can never match a row.
+- **The JWT is checked against the database on every request**, so a deleted user or a changed role takes effect immediately.
+
+---
+
+## Project structure
+
+```
+backend/
+  prisma/schema.prisma, migrations/, seed.ts
+  src/
+    app.ts                   Express app factory (used by server.ts and the tests)
+    config/env.ts            typed environment configuration
+    errors/AppError.ts       typed HTTP errors (400/401/403/404/409)
+    middleware/              authenticate, requireRole, validate (zod), validId, errorHandler
+    modules/
+      auth/                  schemas → service → routes
+      events/                schemas, serializer, service (CRUD, search, add seats), routes
+      bookings/              schemas, serializer, service (book, list, cancel), routes
+  tests/                     integration tests + helpers (DB reset, factories)
+frontend/
+  src/
+    api/                     fetch client (token, errors, 401 → logout) + endpoint modules
+    context/AuthContext.tsx  session state
+    lib/                     pure rules (canBook / canCancel), formatting, dates
+    components/              EventCard, BookTicketsDialog, EventFormDialog, AddSeatsDialog, ...
+    pages/                   Login, Register, Events (dashboard), MyBookings
+docs/                        screenshots, TEST_REPORT.md
+prompts/                     AI chat history (see "My AI Usage")
+```
+
+Each backend module has the same layers. **Routes** only handle HTTP, **schemas** validate input, **services** hold the business rules and receive the `PrismaClient` through their constructor (dependency injection), and **serializers** decide the JSON shape, for example turning `Decimal` prices into plain numbers.
+
+---
+
+## My AI Usage
+
+### Tools used
+- **Claude Code** (Anthropic's agentic coding assistant), running in a cloud session with access to a terminal, the file system, PostgreSQL and a headless browser.
+
+### How I used it
+- **Clarifying requirements:** I gave Claude the assessment PDF and asked it to read it and ask me questions first. It raised 19 questions, for example how admins are created, whether to block deleting events that have bookings, whether `PUT` may change seats, and how to prevent overselling. I accepted its recommended defaults, which are listed under [design decisions](#business-rules-and-design-decisions).
+- **Following TDD:** Claude wrote the failing tests for each feature first and committed them (RED), then the implementation (GREEN), then refactors (REFACTOR). Examples are the search query builder, the shared `validId` middleware and the price formatter.
+- **Boilerplate:** project setup (Express, Prisma, Vite, Tailwind), the Prisma schema, the seed data and the README.
+- **Debugging:** Claude fixed a Tailwind v4 build failure (`@apply` on custom classes needs `@utility`), a TypeScript `erasableSyntaxOnly` error, and test noise from dotenv's console logging.
+- **End-to-end checks and screenshots:** Claude drove the running app with Playwright: registering, searching, booking, overbooking, cancelling, and the admin create, duplicate-code, edit, add-seats and delete flows. It also took the screenshots above. This run found a real bug ("Total spent: Free" on My Bookings), which was then fixed test-first.
+
+Every commit where AI was used has a `Co-Authored-By` trailer for the AI. The complete, unedited chat history is in the [`prompts/`](prompts/) folder.
+
+### Reflection
+> _✍️ Write this part yourself, in your own words. The interviewers will ask about it. Points you could cover: what the AI sped up (setup, test cases, UI), which of its suggestions you questioned or changed, how the RED-first commits kept the AI's code honest, what you checked by hand (business rules, concurrency, security choices such as no self-assigned admin role), and what you would do differently._
