@@ -1,5 +1,7 @@
 # 🎟️ Eventra: Event Ticket Booking System
 
+[![CI](https://github.com/shivakrishna950/TicketBookingsystem/actions/workflows/ci.yml/badge.svg)](https://github.com/shivakrishna950/TicketBookingsystem/actions/workflows/ci.yml)
+
 Eventra is a full-stack event ticket booking app. Users sign up, browse and search upcoming concerts, conferences, sports matches and theatre shows, book tickets and manage their bookings. Admins create, edit and delete events and release more seats.
 
 **🌐 Live demo: https://ticket-bookingsystem-six.vercel.app**
@@ -21,6 +23,7 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 - [Screenshots](#screenshots)
 - [Getting started](#getting-started)
 - [Running the tests](#running-the-tests)
+- [CI/CD](#cicd)
 - [Deployment](#deployment)
 - [API reference](#api-reference)
 - [Business rules and design decisions](#business-rules-and-design-decisions)
@@ -130,14 +133,41 @@ cd backend && npm test             # or: npm run test:coverage
 cd frontend && npm test            # or: npm run test:coverage
 ```
 
+Both apps also have `npm run lint` (oxlint, warnings fail the build) and `npm run typecheck`.
+
 | Suite | Result | Line coverage |
 |---|---|---|
-| Backend: Jest + Supertest, real PostgreSQL | **103 / 103 passed** | 98.23% |
-| Frontend: Vitest + React Testing Library | **56 / 56 passed** | 84.2% |
+| Backend: Jest + Supertest, real PostgreSQL | **106 / 106 passed** | 98.23% |
+| Frontend: Vitest + React Testing Library | **61 / 61 passed** | 84.43% |
 
 The full output, including per-file coverage, is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
 
 The backend tests are integration tests: they call the real Express app over HTTP and check both the responses and the database. They cover real database behaviour, including unique constraints, transactions and row locking. One test fires two bookings at the same time and checks that the event is never oversold.
+
+---
+
+## CI/CD
+
+```
+ git push / pull request
+        │
+        ▼
+ GitHub Actions CI (.github/workflows/ci.yml), two jobs in parallel
+   backend:  npm ci → lint → typecheck → tests on a PostgreSQL 16 service container → build
+   frontend: npm ci → lint → typecheck → tests → build
+   (JUnit test results and coverage are uploaded as build artifacts)
+        │
+        ├──► Render  deploys the API only when CI passes on main
+        │            (autoDeployTrigger: checksPass) and only if backend files changed (buildFilter)
+        └──► Vercel  builds and deploys the frontend on every push to main;
+                     pull requests get their own preview URL
+```
+
+- **CI** runs on every push to `main` and on every pull request. A red check blocks the API deploy.
+- **CD:** the API's start command applies database migrations before it serves traffic (`prisma migrate deploy`), so schema changes ship together with the code that needs them.
+- **Production safety:** Render checks `/api/health` before switching traffic to a new version, so a broken build never replaces a working one.
+
+---
 
 ## Deployment
 
@@ -216,26 +246,40 @@ backend/
   prisma/schema.prisma, migrations/, seed.ts
   src/
     app.ts                   Express app factory (used by server.ts and the tests)
+    container.ts             composition root: builds services and injects them into routers
     config/env.ts            typed environment configuration
     errors/AppError.ts       typed HTTP errors (400/401/403/404/409)
     middleware/              authenticate, requireRole, validate (zod), validId, errorHandler
     modules/
       auth/                  schemas → service → routes
       events/                schemas, serializer, service (CRUD, search, add seats), routes
-      bookings/              schemas, serializer, service (book, list, cancel), routes
+      bookings/              schemas, serializer, service (book, list, cancel), routes (incl. POST /events/:id/book)
   tests/                     integration tests + helpers (DB reset, factories)
 frontend/
   src/
     api/                     fetch client (token, errors, 401 → logout) + endpoint modules
-    context/AuthContext.tsx  session state
-    lib/                     pure rules (canBook / canCancel), formatting, dates
+    context/                 AuthProvider (session state) + useAuth
+    hooks/                   useAsyncData (loading/error/reload, ignores stale responses), useToast
+    lib/                     pure rules (canBook / canCancel), formatting, dates, category styles
     components/              EventCard, BookTicketsDialog, EventFormDialog, AddSeatsDialog, ...
     pages/                   Login, Register, Events (dashboard), MyBookings
+.github/workflows/ci.yml     CI pipeline
+render.yaml                  Render blueprint (API + PostgreSQL)
 docs/                        screenshots, TEST_REPORT.md
 prompts/                     AI chat history (see "My AI Usage")
 ```
 
-Each backend module has the same layers. **Routes** only handle HTTP, **schemas** validate input, **services** hold the business rules and receive the `PrismaClient` through their constructor (dependency injection), and **serializers** decide the JSON shape, for example turning `Decimal` prices into plain numbers.
+Each backend module has the same layers. **Routes** only handle HTTP, **schemas** validate input, **services** hold the business rules, and **serializers** decide the JSON shape, for example turning `Decimal` prices into plain numbers.
+
+**How the SOLID principles show up**
+
+| Principle | Where |
+|---|---|
+| **Single responsibility** | Each module owns its own routes, validation, rules and response shape. Cross-cutting concerns (auth, validation, ID checks, errors) are small middleware. On the frontend, business rules are pure functions in `lib/eventRules.ts`, data loading lives in a hook, and components only render. |
+| **Open/closed** | New error types extend `AppError` and need no change to the error handler. New endpoints compose the existing middleware (`requireAuth`, `requireRole`, `validate`, `validId`). |
+| **Liskov substitution** | Every `AppError` subclass can be thrown anywhere and is handled the same way. |
+| **Interface segregation** | Routers receive only the one service they use, not the whole container or the database. |
+| **Dependency inversion** | `container.ts` is the only place that creates concrete dependencies. Services get `PrismaClient` and routers get services through their constructors or parameters, so `tests/composition.test.ts` can run the HTTP layer against fake services with no database. |
 
 ---
 
