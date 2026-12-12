@@ -1,0 +1,51 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import LoginPage from './LoginPage'
+import { AuthProvider } from '../context/AuthContext'
+import * as authApi from '../api/auth'
+import { ApiError } from '../api/client'
+
+vi.mock('../api/auth')
+
+function renderLogin() {
+  render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={['/login']}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<p>Events home</p>} />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>,
+  )
+}
+
+describe('LoginPage', () => {
+  it('logs in, stores the token and goes to the events page', async () => {
+    vi.mocked(authApi.login).mockResolvedValue({
+      token: 'jwt-token',
+      user: { id: 'u1', name: 'Asha', email: 'asha@example.com', role: 'USER' },
+    })
+    renderLogin()
+
+    await userEvent.type(screen.getByLabelText(/email/i), 'asha@example.com')
+    await userEvent.type(screen.getByLabelText(/password/i), 'secret123')
+    await userEvent.click(screen.getByRole('button', { name: /log in/i }))
+
+    expect(await screen.findByText('Events home')).toBeInTheDocument()
+    expect(authApi.login).toHaveBeenCalledWith('asha@example.com', 'secret123')
+    expect(localStorage.getItem('eventra.token')).toBe('jwt-token')
+  })
+
+  it('shows the error from the server', async () => {
+    vi.mocked(authApi.login).mockRejectedValue(new ApiError('Invalid email or password', 401))
+    renderLogin()
+
+    await userEvent.type(screen.getByLabelText(/email/i), 'asha@example.com')
+    await userEvent.type(screen.getByLabelText(/password/i), 'wrong')
+    await userEvent.click(screen.getByRole('button', { name: /log in/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
+  })
+})
