@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client';
 import { NotFoundError } from '../../errors/AppError';
 import { authenticate, requireRole } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
-import { createEventSchema, eventIdSchema, updateEventSchema } from './event.schemas';
+import { createEventSchema, eventIdSchema, searchEventsSchema, updateEventSchema } from './event.schemas';
 import { EventService } from './event.service';
 
 /** A malformed id can never match an event, so it is reported as "not found". */
@@ -24,6 +24,11 @@ export function eventRouter(db: PrismaClient): Router {
 
   router.get('/', async (_req, res) => {
     res.json(await service.listUpcoming());
+  });
+
+  // Declared before "/:id" so "search" is not treated as an id.
+  router.get('/search', validate(searchEventsSchema, 'query'), async (_req, res) => {
+    res.json(await service.search(res.locals.query));
   });
 
   router.post('/', adminOnly, validate(createEventSchema), async (_req, res) => {

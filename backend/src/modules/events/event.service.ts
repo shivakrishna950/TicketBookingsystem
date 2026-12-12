@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { ConflictError, NotFoundError } from '../../errors/AppError';
-import type { CreateEventInput, UpdateEventInput } from './event.schemas';
+import type { CreateEventInput, SearchEventsInput, UpdateEventInput } from './event.schemas';
 import { toEventDto, type EventDto } from './event.serializer';
 
 const duplicateCode = (code: string) => new ConflictError(`An event with code "${code}" already exists`);
@@ -19,6 +19,25 @@ export class EventService {
       where: { startsAt: { gt: new Date() } },
       orderBy: { startsAt: 'asc' },
     });
+    return events.map(toEventDto);
+  }
+
+  /** Upcoming events matching every given filter. Text filters are partial and case-insensitive. */
+  async search(filters: SearchEventsInput): Promise<EventDto[]> {
+    const contains = (value: string) => ({ contains: value, mode: 'insensitive' as const });
+    const now = new Date();
+    const from = filters.from && filters.from > now ? filters.from : now;
+
+    const where: Prisma.EventWhereInput = {
+      startsAt: { gt: from === now ? now : undefined, gte: from === now ? undefined : from, lte: filters.to },
+      price: { gte: filters.minPrice, lte: filters.maxPrice },
+      category: filters.category,
+      name: filters.name ? contains(filters.name) : undefined,
+      venue: filters.venue ? contains(filters.venue) : undefined,
+      OR: filters.q ? [{ name: contains(filters.q) }, { venue: contains(filters.q) }] : undefined,
+    };
+
+    const events = await this.db.event.findMany({ where, orderBy: { startsAt: 'asc' } });
     return events.map(toEventDto);
   }
 
