@@ -34,7 +34,7 @@ describe('EventsPage', () => {
   it('greets the user and lists upcoming events', async () => {
     renderAs('USER')
     expect(await screen.findByText('Jazz Night')).toBeInTheDocument()
-    expect(screen.getByText('Hi Asha 👋')).toBeInTheDocument()
+    expect(screen.getByText(/Hi Asha, welcome back/)).toBeInTheDocument()
     expect(screen.getByText('2 events coming up')).toBeInTheDocument()
   })
 

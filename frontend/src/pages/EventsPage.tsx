@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Plus, Sparkles } from 'lucide-react'
 import type { EventFilters, EventItem } from '../types'
 import { deleteEvent, searchEvents } from '../api/events'
 import { useAuth } from '../context/auth-context'
@@ -36,17 +37,20 @@ export default function EventsPage() {
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600/40 via-fuchsia-700/30 to-accent-500/30 p-6 ring-1 ring-line sm:p-10">
-        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent-500/20 blur-3xl" aria-hidden="true" />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-fuchsia-600 to-accent-500 p-6 text-white shadow-xl shadow-brand-500/20 sm:p-10">
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/15 blur-3xl" aria-hidden="true" />
+        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-accent-400/30 blur-3xl" aria-hidden="true" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-brand-600 dark:text-brand-400">Hi {user?.name?.split(' ')[0]} 👋</p>
-            <h1 className="text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">Discover upcoming events</h1>
-            <p className="max-w-xl text-soft">Concerts, conferences, sports and theatre near you. Pick your seats in seconds.</p>
+          <div className="space-y-3">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Hi {user?.name?.split(' ')[0]}, welcome back
+            </p>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl">Discover upcoming events</h1>
+            <p className="max-w-xl text-white/85">Concerts, conferences, sports and theatre near you. Pick your seats in seconds.</p>
           </div>
           {isAdmin && (
-            <button type="button" className="btn-primary self-start sm:self-auto" onClick={() => setDialog({ kind: 'create' })}>
-              + New event
+            <button type="button" className="btn self-start bg-white text-brand-700 shadow-lg hover:bg-white/90 sm:self-auto" onClick={() => setDialog({ kind: 'create' })}>
+              <Plus className="h-4 w-4" aria-hidden="true" /> New event
             </button>
           )}
         </div>
@@ -98,9 +102,9 @@ export default function EventsPage() {
       {dialog?.kind === 'create' && (
         <EventFormDialog
           onClose={close}
-          onSaved={(event) => {
+          onSaved={(event, warning) => {
             close()
-            toast(`Event “${event.name}” created.`)
+            toast(warning ?? `Event “${event.name}” created.`, warning ? 'error' : 'success')
             reload()
           }}
         />
@@ -109,9 +113,9 @@ export default function EventsPage() {
         <EventFormDialog
           event={dialog.event}
           onClose={close}
-          onSaved={(event) => {
+          onSaved={(event, warning) => {
             close()
-            toast(`Event “${event.name}” updated.`)
+            toast(warning ?? `Event “${event.name}” updated.`, warning ? 'error' : 'success')
             reload()
           }}
         />

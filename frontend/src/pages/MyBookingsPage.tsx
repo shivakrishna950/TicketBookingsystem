@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CalendarCheck, IndianRupee, Ticket } from 'lucide-react'
 import type { Booking } from '../types'
 import { cancelBooking, listMyBookings } from '../api/bookings'
 import { canCancelBooking } from '../lib/eventRules'
@@ -35,20 +36,25 @@ export default function MyBookingsPage() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-fg">My bookings</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">My bookings</h1>
         <p className="text-muted">Your tickets, past and upcoming. You can cancel any confirmed booking before the event starts.</p>
       </header>
 
       {bookings && bookings.length > 0 && (
         <dl className="grid grid-cols-3 gap-3">
           {[
-            ['Upcoming', String(stats.upcoming)],
-            ['Active tickets', String(stats.tickets)],
-            ['Total spent', formatAmount(stats.spent)],
-          ].map(([label, value]) => (
-            <div key={label} className="card p-4">
-              <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
-              <dd className="mt-1 text-xl font-bold text-fg sm:text-2xl">{value}</dd>
+            { label: 'Upcoming', value: String(stats.upcoming), Icon: CalendarCheck, tint: 'from-brand-500 to-fuchsia-500' },
+            { label: 'Active tickets', value: String(stats.tickets), Icon: Ticket, tint: 'from-sky-500 to-cyan-500' },
+            { label: 'Total spent', value: formatAmount(stats.spent), Icon: IndianRupee, tint: 'from-emerald-500 to-teal-500' },
+          ].map(({ label, value, Icon, tint }) => (
+            <div key={label} className="card flex items-center gap-3 p-4">
+              <span className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md sm:flex ${tint}`} aria-hidden="true">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+                <dd className="mt-0.5 truncate text-xl font-bold text-fg sm:text-2xl">{value}</dd>
+              </div>
             </div>
           ))}
         </dl>

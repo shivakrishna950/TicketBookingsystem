@@ -4,8 +4,8 @@ Generated on 2026-12-12 by running the suites locally against PostgreSQL 16.
 
 | Suite | Tool | Result | Line coverage |
 |---|---|---|---|
-| Backend (API, integration tests on a real PostgreSQL test DB) | Jest + Supertest | **106 / 106 passed** (10 suites) | 98.23% |
-| Frontend (components, pages, logic) | Vitest + React Testing Library | **61 / 61 passed** (16 files) | 84.43% |
+| Backend (API, integration tests on a real PostgreSQL test DB) | Jest + Supertest | **123 / 123 passed** (11 suites) | 97.92% |
+| Frontend (components, pages, logic) | Vitest + React Testing Library | **92 / 92 passed** (20 files) | 82.22% |
 
 These are the same commands the CI pipeline runs on every push. To regenerate:
 
@@ -19,145 +19,178 @@ JUnit XML is also written to `backend/reports/junit.xml` and `frontend/reports/j
 ## Backend: `npm run test:coverage`
 
 ```text
+PASS tests/event-images.test.ts
+  PUT /api/events/:id/image
+    ✓ lets an admin attach a picture and returns a versioned image URL (137 ms)
+    ✓ forbids non-admin users (21 ms)
+    ✓ requires authentication (15 ms)
+    ✓ rejects a missing image with 400 (17 ms)
+    ✓ rejects plain text with 400 (19 ms)
+    ✓ rejects an unsupported type (GIF) with 400 (18 ms)
+    ✓ rejects broken base64 with 400 (19 ms)
+    ✓ rejects a file whose contents do not match its declared type (19 ms)
+    ✓ rejects images larger than 2 MB (53 ms)
+    ✓ answers an oversized request body with 413 (48 ms)
+    ✓ returns 404 for an unknown event (21 ms)
+  GET /api/events/:id/image
+    ✓ serves the picture publicly with its content type and long-lived caching (26 ms)
+    ✓ returns 404 when the event has no picture (20 ms)
+  DELETE /api/events/:id/image
+    ✓ lets an admin remove the picture (31 ms)
+    ✓ forbids non-admin users (16 ms)
+  image URLs in other responses
+    ✓ lists events with imageUrl and never the raw image bytes (28 ms)
+    ✓ includes the event's imageUrl in bookings (57 ms)
+
 PASS tests/auth.test.ts
   POST /api/auth/register
-    ✓ creates a user and returns a token without exposing the password (208 ms)
-    ✓ stores a hashed password, never the plain text (96 ms)
-    ✓ normalises the email to lower case (97 ms)
-    ✓ ignores any attempt to self-register as an admin (81 ms)
-    ✓ rejects a duplicate email with 409 (104 ms)
-    ✓ rejects missing name with 400 (13 ms)
-    ✓ rejects invalid email with 400 (11 ms)
-    ✓ rejects short password with 400 (15 ms)
+    ✓ creates a user and returns a token without exposing the password (161 ms)
+    ✓ stores a hashed password, never the plain text (107 ms)
+    ✓ normalises the email to lower case (95 ms)
+    ✓ ignores any attempt to self-register as an admin (93 ms)
+    ✓ rejects a duplicate email with 409 (105 ms)
+    ✓ rejects missing name with 400 (16 ms)
+    ✓ rejects invalid email with 400 (9 ms)
+    ✓ rejects short password with 400 (9 ms)
   POST /api/auth/login
-    ✓ returns a signed JWT carrying the user id and role (178 ms)
-    ✓ accepts the email in any letter case (178 ms)
-    ✓ rejects a wrong password with 401 (165 ms)
-    ✓ rejects an unknown email with the same 401 message (101 ms)
-    ✓ rejects a missing password with 400 (95 ms)
+    ✓ returns a signed JWT carrying the user id and role (179 ms)
+    ✓ accepts the email in any letter case (174 ms)
+    ✓ rejects a wrong password with 401 (176 ms)
+    ✓ rejects an unknown email with the same 401 message (94 ms)
+    ✓ rejects a missing password with 400 (96 ms)
+
 PASS tests/events.test.ts
   authentication on event routes
-    ✓ rejects requests without a token (68 ms)
-    ✓ rejects an invalid token (15 ms)
-    ✓ rejects a token for a user that no longer exists (24 ms)
+    ✓ rejects requests without a token (73 ms)
+    ✓ rejects an invalid token (18 ms)
+    ✓ rejects a token for a user that no longer exists (25 ms)
   POST /api/events
-    ✓ lets an admin create an event (26 ms)
-    ✓ forbids non-admin users (18 ms)
-    ✓ rejects a duplicate event code, ignoring letter case (27 ms)
-    ✓ rejects missing name with 400 (24 ms)
-    ✓ rejects blank venue with 400 (19 ms)
-    ✓ rejects unknown category with 400 (18 ms)
-    ✓ rejects invalid date with 400 (20 ms)
-    ✓ rejects date in the past with 400 (23 ms)
-    ✓ rejects negative price with 400 (19 ms)
-    ✓ rejects fractional seats with 400 (21 ms)
-    ✓ rejects negative seats with 400 (20 ms)
-    ✓ rejects code with spaces with 400 (22 ms)
+    ✓ lets an admin create an event (27 ms)
+    ✓ forbids non-admin users (20 ms)
+    ✓ rejects a duplicate event code, ignoring letter case (24 ms)
+    ✓ rejects missing name with 400 (16 ms)
+    ✓ rejects blank venue with 400 (15 ms)
+    ✓ rejects unknown category with 400 (15 ms)
+    ✓ rejects invalid date with 400 (13 ms)
+    ✓ rejects date in the past with 400 (15 ms)
+    ✓ rejects negative price with 400 (14 ms)
+    ✓ rejects fractional seats with 400 (14 ms)
+    ✓ rejects negative seats with 400 (14 ms)
+    ✓ rejects code with spaces with 400 (13 ms)
   GET /api/events
-    ✓ lists only upcoming events, soonest first (24 ms)
-    ✓ includes sold-out upcoming events so the UI can show them as sold out (27 ms)
+    ✓ lists only upcoming events, soonest first (19 ms)
+    ✓ includes sold-out upcoming events so the UI can show them as sold out (21 ms)
   GET /api/events/:id
-    ✓ returns one event (22 ms)
-    ✓ returns 404 for an unknown or malformed id (22 ms)
+    ✓ returns one event (18 ms)
+    ✓ returns 404 for an unknown or malformed id (18 ms)
   PUT /api/events/:id
-    ✓ lets an admin update some fields and leaves the rest unchanged (25 ms)
-    ✓ allows keeping the same code (27 ms)
-    ✓ rejects changing the code to another event's code (27 ms)
-    ✓ does not allow seats to be edited directly (use add-seats) (22 ms)
-    ✓ rejects an empty update (22 ms)
-    ✓ forbids non-admin users (21 ms)
-    ✓ returns 404 for an unknown event (25 ms)
+    ✓ lets an admin update some fields and leaves the rest unchanged (20 ms)
+    ✓ allows keeping the same code (19 ms)
+    ✓ rejects changing the code to another event's code (22 ms)
+    ✓ does not allow seats to be edited directly (use add-seats) (31 ms)
+    ✓ rejects an empty update (21 ms)
+    ✓ forbids non-admin users (16 ms)
+    ✓ returns 404 for an unknown event (17 ms)
   DELETE /api/events/:id
-    ✓ lets an admin delete an event (31 ms)
-    ✓ forbids non-admin users (27 ms)
-    ✓ returns 404 for an unknown event (25 ms)
-    ✓ refuses to delete an event that has confirmed bookings (31 ms)
-    ✓ deletes an event whose bookings were all cancelled, along with those bookings (34 ms)
+    ✓ lets an admin delete an event (23 ms)
+    ✓ forbids non-admin users (16 ms)
+    ✓ returns 404 for an unknown event (16 ms)
+    ✓ refuses to delete an event that has confirmed bookings (22 ms)
+    ✓ deletes an event whose bookings were all cancelled, along with those bookings (27 ms)
+
 PASS tests/my-bookings.test.ts
   GET /api/bookings/me
-    ✓ returns only the logged-in user's bookings, newest first (120 ms)
-    ✓ keeps the total price from booking time even if the event price changes later (35 ms)
-    ✓ includes cancelled bookings with their status (46 ms)
-    ✓ returns an empty list for a user without bookings (27 ms)
-    ✓ requires authentication (21 ms)
+    ✓ returns only the logged-in user's bookings, newest first (202 ms)
+    ✓ keeps the total price from booking time even if the event price changes later (51 ms)
+    ✓ includes cancelled bookings with their status (59 ms)
+    ✓ returns an empty list for a user without bookings (29 ms)
+    ✓ requires authentication (22 ms)
   POST /api/bookings/:id/cancel
-    ✓ cancels the booking and returns its tickets to the event (41 ms)
-    ✓ does not allow a booking to be cancelled twice (49 ms)
-    ✓ returns seats only once when two cancellations arrive together (48 ms)
-    ✓ forbids cancelling someone else's booking (37 ms)
-    ✓ forbids even an admin from cancelling another user’s booking (36 ms)
-    ✓ refuses to cancel once the event has started (44 ms)
-    ✓ returns 404 for an unknown or malformed booking id (25 ms)
-    ✓ requires authentication (16 ms)
+    ✓ cancels the booking and returns its tickets to the event (49 ms)
+    ✓ does not allow a booking to be cancelled twice (53 ms)
+    ✓ returns seats only once when two cancellations arrive together (53 ms)
+    ✓ forbids cancelling someone else's booking (39 ms)
+    ✓ forbids even an admin from cancelling another user’s booking (38 ms)
+    ✓ refuses to cancel once the event has started (48 ms)
+    ✓ returns 404 for an unknown or malformed booking id (27 ms)
+    ✓ requires authentication (17 ms)
+
 PASS tests/booking.test.ts
   POST /api/events/:id/book
-    ✓ books tickets, stores the booking and decreases seats available (156 ms)
-    ✓ allows booking every remaining seat (38 ms)
-    ✓ rejects zero tickets with 400 and leaves seats unchanged (22 ms)
-    ✓ rejects negative tickets with 400 and leaves seats unchanged (22 ms)
-    ✓ rejects fractional tickets with 400 and leaves seats unchanged (21 ms)
-    ✓ rejects tickets as a string with 400 and leaves seats unchanged (22 ms)
-    ✓ rejects missing tickets with 400 and leaves seats unchanged (30 ms)
-    ✓ rejects more tickets than seats available with a clear message (26 ms)
-    ✓ rejects booking a sold-out event (28 ms)
-    ✓ rejects booking an event that has already started (25 ms)
-    ✓ returns 404 for an unknown event (25 ms)
-    ✓ requires authentication (18 ms)
-    ✓ never oversells when requests arrive at the same time (40 ms)
+    ✓ books tickets, stores the booking and decreases seats available (92 ms)
+    ✓ allows booking every remaining seat (32 ms)
+    ✓ rejects zero tickets with 400 and leaves seats unchanged (28 ms)
+    ✓ rejects negative tickets with 400 and leaves seats unchanged (25 ms)
+    ✓ rejects fractional tickets with 400 and leaves seats unchanged (20 ms)
+    ✓ rejects tickets as a string with 400 and leaves seats unchanged (24 ms)
+    ✓ rejects missing tickets with 400 and leaves seats unchanged (25 ms)
+    ✓ rejects more tickets than seats available with a clear message (21 ms)
+    ✓ rejects booking a sold-out event (21 ms)
+    ✓ rejects booking an event that has already started (20 ms)
+    ✓ returns 404 for an unknown event (22 ms)
+    ✓ requires authentication (16 ms)
+    ✓ never oversells when requests arrive at the same time (35 ms)
   POST /api/events/:id/add-seats
-    ✓ lets an admin add seats (33 ms)
-    ✓ forbids non-admin users (21 ms)
-    ✓ rejects zero seats with 400 (19 ms)
-    ✓ rejects negative seats with 400 (26 ms)
-    ✓ rejects fractional seats with 400 (20 ms)
-    ✓ rejects missing seats with 400 (20 ms)
-    ✓ returns 404 for an unknown event (19 ms)
+    ✓ lets an admin add seats (27 ms)
+    ✓ forbids non-admin users (22 ms)
+    ✓ rejects zero seats with 400 (18 ms)
+    ✓ rejects negative seats with 400 (16 ms)
+    ✓ rejects fractional seats with 400 (17 ms)
+    ✓ rejects missing seats with 400 (23 ms)
+    ✓ returns 404 for an unknown event (18 ms)
+
 PASS tests/seed.test.ts
   seed
-    ✓ creates the admin account and the sample events (234 ms)
-    ✓ can run again on every start without duplicating or resetting data (169 ms)
-    ✓ does not bring back sample events that an admin deleted (177 ms)
+    ✓ creates the admin account and the sample events (229 ms)
+    ✓ can run again on every start without duplicating or resetting data (193 ms)
+    ✓ does not bring back sample events that an admin deleted (193 ms)
+
 PASS tests/events-search.test.ts
   GET /api/events/search
-    ✓ requires authentication (3 ms)
+    ✓ requires authentication (9 ms)
     ✓ returns all upcoming events when no filters are given (8 ms)
-    ✓ matches part of the name, ignoring case, and skips past events (7 ms)
-    ✓ filters by venue (5 ms)
+    ✓ matches part of the name, ignoring case, and skips past events (6 ms)
+    ✓ filters by venue (6 ms)
     ✓ filters by category, ignoring case (7 ms)
     ✓ filters by date range (inclusive) (5 ms)
     ✓ filters by price range (inclusive) (6 ms)
-    ✓ matches free text "q" against name or venue (5 ms)
-    ✓ combines filters (5 ms)
-    ✓ returns an empty list when nothing matches (5 ms)
+    ✓ matches free text "q" against name or venue (6 ms)
+    ✓ combines filters (6 ms)
+    ✓ returns an empty list when nothing matches (6 ms)
     ✓ rejects unknown category with 400 (3 ms)
     ✓ rejects non-numeric price with 400 (3 ms)
-    ✓ rejects min price above max price with 400 (4 ms)
+    ✓ rejects min price above max price with 400 (3 ms)
     ✓ rejects invalid date with 400 (3 ms)
     ✓ rejects from after to with 400 (3 ms)
+
 PASS tests/error-handler.test.ts
   error handling
-    ✓ answers malformed JSON with a 400 (8 ms)
-    ✓ hides the details of unexpected errors behind a generic 500 (5 ms)
+    ✓ answers malformed JSON with a 400 (18 ms)
+    ✓ hides the details of unexpected errors behind a generic 500 (4 ms)
+
 PASS tests/composition.test.ts
   createApp with injected dependencies
     ✓ delegates GET /api/events to the event service (10 ms)
     ✓ passes the authenticated user to the booking service (4 ms)
-    ✓ still applies role checks in front of the services (4 ms)
+    ✓ still applies role checks in front of the services (5 ms)
+
 PASS tests/cors.test.ts
   parseOrigins
     ✓ splits a comma-separated list and trims spaces and trailing slashes
-    ✓ falls back to the local dev server when unset (1 ms)
+    ✓ falls back to the local dev server when unset
   CORS
     ✓ allows the configured frontend origin (4 ms)
     ✓ does not allow other origins (2 ms)
+
 PASS tests/health.test.ts
   GET /api/health
-    ✓ reports that the API is up (7 ms)
+    ✓ reports that the API is up (5 ms)
     ✓ returns a JSON 404 for unknown routes (5 ms)
+
 ------------------------|---------|----------|---------|---------|-------------------
 File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 ------------------------|---------|----------|---------|---------|-------------------
-All files               |   97.09 |    85.26 |   98.71 |   98.23 |                   
+All files               |   96.74 |    82.45 |    96.7 |   97.92 |                   
  src                    |     100 |      100 |     100 |     100 |                   
   app.ts                |     100 |      100 |     100 |     100 |                   
   container.ts          |     100 |      100 |     100 |     100 |                   
@@ -168,8 +201,8 @@ All files               |   97.09 |    85.26 |   98.71 |   98.23 |
  src/lib                |     100 |      100 |     100 |     100 |                   
   prisma.ts             |     100 |      100 |     100 |     100 |                   
   tokens.ts             |     100 |      100 |     100 |     100 |                   
- src/middleware         |   98.41 |     91.3 |     100 |     100 |                   
-  auth.ts               |      96 |     87.5 |     100 |     100 | 47                
+ src/middleware         |   98.48 |       92 |     100 |     100 |                   
+  auth.ts               |      96 |     87.5 |     100 |     100 | 48                
   errorHandler.ts       |     100 |      100 |     100 |     100 |                   
   validId.ts            |     100 |      100 |     100 |     100 |                   
   validate.ts           |     100 |    88.88 |     100 |     100 | 20                
@@ -182,96 +215,120 @@ All files               |   97.09 |    85.26 |   98.71 |   98.23 |
   booking.schemas.ts    |     100 |      100 |     100 |     100 |                   
   booking.serializer.ts |     100 |      100 |     100 |     100 |                   
   booking.service.ts    |     100 |      100 |     100 |     100 |                   
- src/modules/events     |   92.55 |       75 |   96.66 |   94.11 |                   
+ src/modules/events     |    93.1 |    71.42 |   92.85 |   94.69 |                   
+  event-image.routes.ts |     100 |      100 |     100 |     100 |                   
+  event-image.ts        |      85 |    45.45 |      50 |   88.23 | 8,10              
   event.routes.ts       |     100 |      100 |     100 |     100 |                   
   event.schemas.ts      |     100 |      100 |     100 |     100 |                   
   event.serializer.ts   |     100 |      100 |     100 |     100 |                   
-  event.service.ts      |   84.44 |    66.66 |   92.85 |   86.84 | 9,54-55,65-66     
+  event.service.ts      |   87.71 |    71.42 |   94.11 |   89.79 | 11,56-57,67-68    
 ------------------------|---------|----------|---------|---------|-------------------
+
 =============================== Coverage summary ===============================
-Statements   : 97.09% ( 301/310 )
-Branches     : 85.26% ( 81/95 )
-Functions    : 98.71% ( 77/78 )
-Lines        : 98.23% ( 278/283 )
+Statements   : 96.74% ( 357/369 )
+Branches     : 82.45% ( 94/114 )
+Functions    : 96.7% ( 88/91 )
+Lines        : 97.92% ( 331/338 )
 ================================================================================
-Test Suites: 10 passed, 10 total
-Tests:       106 passed, 106 total
+Test Suites: 11 passed, 11 total
+Tests:       123 passed, 123 total
 Snapshots:   0 total
-Time:        7.739 s, estimated 9 s
+Time:        8.802 s, estimated 10 s
 Ran all test suites.
 ```
 
 ## Frontend: `npm run test:coverage`
 
 ```text
- RUN  v5.1.2 /home/user/eventra/frontend
+RUN  v5.1.2 /home/user/eventra/frontend
       Coverage enabled with v8
- ✓ src/pages/EventsPage.test.tsx (6 tests) 449ms
- ✓ src/pages/RegisterPage.test.tsx (2 tests) 571ms
-   ✓ RegisterPage (2)
-     ✓ creates an account and logs the user in 355ms
- ✓ src/components/EventFormDialog.test.tsx (4 tests) 821ms
-   ✓ EventFormDialog (4)
-     ✓ creates an event from the form 386ms
- ✓ src/pages/LoginPage.test.tsx (2 tests) 393ms
- ✓ src/components/SearchFilters.test.tsx (3 tests) 358ms
- ✓ src/components/BookTicketsDialog.test.tsx (5 tests) 289ms
+
+ ✓ src/pages/LoginPage.test.tsx (4 tests) 1140ms
+   ✓ LoginPage (4)
+     ✓ logs in, stores the token and goes to the events page 473ms
+ ✓ src/components/EventFormDialog.test.tsx (7 tests) 1375ms
+   ✓ EventFormDialog (7)
+     ✓ creates an event from the form 468ms
+     ✓ shows a duplicate-code error from the server 315ms
+     ✓ uploads the chosen picture after creating the event 335ms
+ ✓ src/pages/RegisterPage.test.tsx (3 tests) 1360ms
+   ✓ RegisterPage (3)
+     ✓ creates an account and logs the user in 682ms
+     ✓ shows the server error, e.g. an email that is already registered 406ms
+ ✓ src/components/BookTicketsDialog.test.tsx (5 tests) 310ms
+ ✓ src/components/SearchFilters.test.tsx (3 tests) 370ms
+ ✓ src/pages/EventsPage.test.tsx (6 tests) 539ms
  ✓ src/hooks/useAsyncData.test.ts (5 tests) 248ms
- ✓ src/pages/MyBookingsPage.test.tsx (4 tests) 180ms
- ✓ src/components/AddSeatsDialog.test.tsx (2 tests) 193ms
+ ✓ src/components/AddSeatsDialog.test.tsx (2 tests) 192ms
+ ✓ src/components/EventCard.test.tsx (8 tests) 218ms
+ ✓ src/components/ImagePicker.test.tsx (3 tests) 178ms
+ ✓ src/context/ThemeProvider.test.tsx (4 tests) 127ms
+ ✓ src/pages/MyBookingsPage.test.tsx (4 tests) 221ms
+ ✓ src/api/client.test.ts (6 tests) 19ms
  ✓ src/components/ProtectedRoute.test.tsx (2 tests) 35ms
- ✓ src/components/BookingCard.test.tsx (4 tests) 131ms
- ✓ src/components/EventCard.test.tsx (6 tests) 194ms
- ✓ src/api/client.test.ts (6 tests) 18ms
- ✓ src/api/events.test.ts (3 tests) 6ms
- ✓ src/lib/format.test.ts (3 tests) 6ms
- ✓ src/lib/eventRules.test.ts (4 tests) 5ms
- Test Files  16 passed (16)
-      Tests  61 passed (61)
-   Start at  12:10:20
-   Duration  6.11s (environment 49%, tests 27%, setup 15%, import 4%, worker 4%, transform 1%)
-Environment  jsdom was created 16 times · 7.02s total, 49% of tracked time
+ ✓ src/components/BookingCard.test.tsx (5 tests) 155ms
+ ✓ src/lib/image.test.ts (5 tests) 14ms
+ ✓ src/lib/authSchemas.test.ts (10 tests) 14ms
+ ✓ src/api/events.test.ts (3 tests) 9ms
+ ✓ src/lib/format.test.ts (3 tests) 9ms
+ ✓ src/lib/eventRules.test.ts (4 tests) 6ms
+
+ Test Files  20 passed (20)
+      Tests  92 passed (92)
+   Start at  12:45:45
+   Duration  8.56s (environment 42%, tests 30%, setup 12%, import 10%, worker 3%, transform 2%)
+
+Environment  jsdom was created 20 times · 9.04s total, 42% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
+
 JUNIT report written to /home/user/eventra/frontend/reports/junit.xml
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   82.53 |    84.76 |   75.81 |   84.43 |                   
+All files          |   80.37 |    82.26 |   73.54 |   82.22 |                   
  src               |      25 |        0 |       0 |      25 |                   
-  App.tsx          |       0 |        0 |       0 |       0 | 14-19             
- src/api           |   79.03 |    91.66 |      25 |   82.97 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 15-20             
+ src/api           |   77.61 |     92.1 |   26.31 |   82.35 |                   
   auth.ts          |      50 |      100 |       0 |      50 | 5,8               
   bookings.ts      |      50 |      100 |       0 |      60 | 5,10              
-  client.ts        |   96.15 |    94.44 |      75 |     100 | 54                
-  events.ts        |   73.07 |    88.88 |   14.28 |   76.47 | 19-20,26,31       
- src/components    |   83.24 |    85.62 |   80.64 |   85.81 |                   
+  client.ts        |   96.29 |       95 |      80 |     100 | 59                
+  events.ts        |      70 |    88.88 |   11.11 |      75 | 19-20,26,31,35    
+ src/components    |   80.26 |    84.09 |   74.07 |   82.29 |                   
   ...atsDialog.tsx |    87.5 |    86.66 |     100 |   93.33 | 29                
   AppLayout.tsx    |       0 |      100 |       0 |       0 | 6                 
   ...etsDialog.tsx |    92.3 |    89.47 |   85.71 |   95.45 | 61                
-  BookingCard.tsx  |     100 |    93.33 |     100 |     100 | 47                
+  BookingCard.tsx  |     100 |    94.11 |     100 |     100 | 52                
   ...irmDialog.tsx |   77.77 |       80 |     100 |   77.77 | 24-25             
-  EventCard.tsx    |     100 |    93.75 |     100 |     100 | 18                
-  ...ormDialog.tsx |   94.11 |    94.73 |     100 |     100 | 46,50-52          
+  EventCard.tsx    |     100 |    94.44 |     100 |     100 | 20                
+  ...ormDialog.tsx |   92.98 |    93.84 |     100 |   97.61 | 102               
+  ImagePicker.tsx  |   65.51 |    81.25 |   44.44 |   65.38 | 29,37-39,60,71-76 
   Modal.tsx        |     100 |       50 |     100 |     100 | 14                
-  Navbar.tsx       |       0 |        0 |       0 |       0 | 4-16              
-  ...chFilters.tsx |    91.3 |       75 |     100 |   89.47 | 26-27             
+  Navbar.tsx       |       0 |        0 |       0 |       0 | 7-30              
+  ...wordField.tsx |      50 |       70 |   33.33 |   66.66 | 29                
+  ...chFilters.tsx |    91.3 |       75 |     100 |   89.47 | 27-28             
+  TextField.tsx    |     100 |    77.77 |     100 |     100 | 20,27             
   Toast.tsx        |       0 |        0 |       0 |       0 | 12-25             
- src/context       |   82.75 |    66.66 |      90 |   84.61 |                   
+ src/context       |   88.67 |    77.77 |   94.44 |    91.3 |                   
   AuthContext.tsx  |   83.33 |       75 |   88.88 |   81.81 | 14,29-31          
+  ...eProvider.tsx |     100 |       50 |     100 |     100 | 18                
   auth-context.ts  |      80 |       50 |     100 |     100 | 17                
- src/hooks         |     100 |    94.11 |     100 |     100 |                   
+  theme-context.ts |      90 |       90 |     100 |     100 | 22                
+ src/hooks         |     100 |       96 |     100 |     100 |                   
   useAsyncData.ts  |     100 |    93.33 |     100 |     100 | 48                
- src/pages         |   78.64 |    77.94 |    75.6 |   79.31 |                   
-  EventsPage.tsx   |   53.84 |    68.57 |   52.63 |      50 | 79-81,102-139     
-  ...kingsPage.tsx |    91.3 |    84.21 |    92.3 |   94.73 | 89                
-  RegisterPage.tsx |    90.9 |     87.5 |     100 |   94.11 | 26                
+ src/lib           |   71.42 |    78.26 |    87.5 |   72.91 |                   
+  authSchemas.ts   |     100 |       50 |     100 |     100 | 30                
+  image.ts         |   38.46 |       50 |   33.33 |   38.09 | 24-38             
+ src/pages         |   78.26 |     72.5 |   72.22 |   79.01 |                   
+  EventsPage.tsx   |   53.84 |    55.81 |   52.63 |      50 | 83-85,106-143     
+  ...kingsPage.tsx |    91.3 |    84.21 |    92.3 |   94.73 | 95                
 -------------------|---------|----------|---------|---------|-------------------
+
 =============================== Coverage summary ===============================
-Statements   : 82.53% ( 345/418 )
-Branches     : 84.76% ( 256/302 )
-Functions    : 75.81% ( 116/153 )
-Lines        : 84.43% ( 293/347 )
+Statements   : 80.37% ( 430/535 )
+Branches     : 82.26% ( 334/406 )
+Functions    : 73.54% ( 139/189 )
+Lines        : 82.22% ( 370/450 )
 ================================================================================
 ```

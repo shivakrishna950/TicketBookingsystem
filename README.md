@@ -35,7 +35,8 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 ## Features
 
 **For everyone (logged in)**
-- Register and log in. Sessions use JWT access tokens.
+- Register and log in. Sessions use JWT access tokens. Both forms are validated in the browser with **Zod** (the same rules as the API): clear per-field messages, a show/hide password toggle, and a "confirm password" check.
+- **Light and dark mode** with a toggle in the navbar and on the login page. It follows the system setting until you choose, remembers your choice, and never flashes the wrong theme on load.
 - A dashboard of all upcoming events, soonest first, with a colour scheme per category, a price and a live seat count ("4 seats left" turns amber when seats run low).
 - Search and filter by free text (name or venue), category, date range and price range.
 - A **Book** button with a ticket picker (− / + or type a number) and a live total. The button is disabled and labelled **Sold out** or **Event started** when booking isn't possible.
@@ -43,9 +44,10 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 
 **For admins**
 - Create events (the event code must be unique, ignoring case), edit event details, delete events, and add seats, all from dialogs on the dashboard.
+- **Event pictures**: drag and drop or choose a JPEG, PNG or WebP in the event form. The browser resizes it (max 1600 px, JPEG) before upload; the API checks the type by its file signature and limits it to 2 MB, stores it in PostgreSQL, and serves it with long-lived caching. Events without a picture show category artwork.
 - Server errors are shown in the dialog, e.g. `An event with code "CONC-001" already exists`.
 
-**UX details**: responsive layout from phone to desktop, skeleton loading states, empty and error states with a retry button, toast notifications, accessible dialogs (Escape to close, labelled fields, `role="alert"` errors), and dark-themed native date pickers.
+**UX details**: responsive layout from phone to desktop, skeleton loading states, empty and error states with a retry button, toast notifications, accessible dialogs (Escape to close, labelled fields, `role="alert"` errors), and native date pickers that match the theme.
 
 ---
 
@@ -59,6 +61,9 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 | **Admin dashboard**<br>![Admin](docs/screenshots/09-admin-dashboard.png) | **Admin: duplicate code rejected**<br>![Duplicate](docs/screenshots/10-admin-create-duplicate.png) |
 | **Admin: add seats**<br>![Add seats](docs/screenshots/11-admin-add-seats.png) | **Admin: edit event**<br>![Edit](docs/screenshots/12-admin-edit.png) |
 | **Register**<br>![Register](docs/screenshots/01-register.png) | **Login error**<br>![Login](docs/screenshots/08-login-error.png) |
+| **Login: Zod validation**<br>![Validation](docs/screenshots/19-login-validation.png) | **Dark mode: login**<br>![Dark login](docs/screenshots/18-dark-login.png) |
+| **Admin: event picture**<br>![Picture](docs/screenshots/15-admin-event-picture.png) | **Dark mode: events**<br>![Dark events](docs/screenshots/16-dark-events.png) |
+| **Dark mode: my bookings**<br>![Dark bookings](docs/screenshots/17-dark-my-bookings.png) | |
 | **Mobile: login**<br><img src="docs/screenshots/13-mobile-login.png" width="260"> | **Mobile: events**<br><img src="docs/screenshots/14-mobile-events.png" width="260"> |
 
 ---
@@ -137,8 +142,8 @@ Both apps also have `npm run lint` (oxlint, warnings fail the build) and `npm ru
 
 | Suite | Result | Line coverage |
 |---|---|---|
-| Backend: Jest + Supertest, real PostgreSQL | **106 / 106 passed** | 98.23% |
-| Frontend: Vitest + React Testing Library | **61 / 61 passed** | 84.43% |
+| Backend: Jest + Supertest, real PostgreSQL | **123 / 123 passed** | 97.92% |
+| Frontend: Vitest + React Testing Library | **92 / 92 passed** | 82.22% |
 
 The full output, including per-file coverage, is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
 
@@ -195,7 +200,7 @@ The API and database run on **Render** (defined in [`render.yaml`](render.yaml))
 
 ## API reference
 
-All endpoints except register and login need `Authorization: Bearer <token>`. Errors always look like `{ "error": { "message": "...", "details": { "field": "reason" } } }`.
+All endpoints except register, login and the event picture GET need `Authorization: Bearer <token>`. Errors always look like `{ "error": { "message": "...", "details": { "field": "reason" } } }`.
 
 | Method | Path | Access | Description |
 |---|---|---|---|
@@ -209,10 +214,13 @@ All endpoints except register and login need `Authorization: Bearer <token>`. Er
 | DELETE | `/api/events/:id` | Admin | `204`; `409` if the event has confirmed bookings |
 | POST | `/api/events/:id/book` | User | `{ "tickets": 2 }` → `201` booking |
 | POST | `/api/events/:id/add-seats` | Admin | `{ "seats": 50 }` → updated event |
+| GET | `/api/events/:id/image` | Public | The event picture (cached; events expose a versioned `imageUrl`) |
+| PUT | `/api/events/:id/image` | Admin | `{ "image": "data:image/jpeg;base64,..." }` (JPEG, PNG or WebP, max 2 MB) → updated event |
+| DELETE | `/api/events/:id/image` | Admin | Removes the picture → updated event |
 | GET | `/api/bookings/me` | User | The caller's bookings, newest first |
 | POST | `/api/bookings/:id/cancel` | Owner only | Cancels the booking and returns its seats |
 
-Status codes: `400` validation or business-rule violation · `401` missing or invalid token · `403` wrong role or not the owner · `404` not found (including malformed IDs) · `409` conflict (duplicate code, already cancelled, event has bookings).
+Status codes: `400` validation or business-rule violation · `401` missing or invalid token · `403` wrong role or not the owner · `404` not found (including malformed IDs) · `409` conflict (duplicate code, already cancelled, event has bookings) · `413` request body too large.
 
 ---
 
@@ -236,6 +244,8 @@ Status codes: `400` validation or business-rule violation · `401` missing or in
 - **Money** is stored as PostgreSQL `DECIMAL` and shown in Indian rupees (₹). **Times** are stored in UTC and shown in the viewer's local time zone.
 - **A malformed ID returns `404`, not `400`**, because it can never match a row.
 - **The JWT is checked against the database on every request**, so a deleted user or a changed role takes effect immediately.
+- **Event pictures are stored in PostgreSQL** (`bytea`), not on the server's disk, because free hosts like Render wipe the disk on every deploy. The bytes are left out of every event query by default (Prisma `omit`) and served from their own URL. That URL changes when the picture changes, so browsers can cache it for a year. The picture URL is public so a plain `<img>` tag can load it; event pictures aren't sensitive.
+- **Validation runs in both places.** The browser checks forms with Zod for instant feedback, and the API checks the same rules with Zod again, because a browser check can always be bypassed.
 
 ---
 
