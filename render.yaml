@@ -12,6 +12,8 @@ services:
     runtime: node
     plan: free
     rootDir: backend
+    # CD: deploy only after the GitHub Actions CI checks for the commit have passed.
+    autoDeployTrigger: checksPass
     # Only redeploy the API when backend files (or this blueprint) change.
     buildFilter:
       paths:
