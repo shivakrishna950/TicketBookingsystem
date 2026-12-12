@@ -3,6 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { prisma } from './lib/prisma';
+import { authRouter } from './modules/auth/auth.routes';
 
 /** Builds the Express application. Kept separate from server.ts so tests can use it without listening on a port. */
 export function createApp() {
@@ -14,6 +16,8 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  app.use('/api/auth', authRouter(prisma));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

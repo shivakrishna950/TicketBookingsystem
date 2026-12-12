@@ -1,4 +1,6 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+
+dotenv.config({ quiet: true });
 
 /** Reads a required environment variable or fails fast at start-up. */
 function required(name: string): string {
