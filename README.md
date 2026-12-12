@@ -130,7 +130,7 @@ cd frontend && npm test            # or: npm run test:coverage
 
 | Suite | Result | Line coverage |
 |---|---|---|
-| Backend: Jest + Supertest, real PostgreSQL | **96 / 96 passed** | 98.2% |
+| Backend: Jest + Supertest, real PostgreSQL | **103 / 103 passed** | 98.23% |
 | Frontend: Vitest + React Testing Library | **56 / 56 passed** | 84.2% |
 
 The full output, including per-file coverage, is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
