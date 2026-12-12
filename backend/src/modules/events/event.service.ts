@@ -9,35 +9,35 @@ function isUniqueViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }
 
+const insensitive = (value: string) => ({ contains: value, mode: 'insensitive' as const });
+
+/** Translates search filters into a Prisma query. Undefined values are ignored by Prisma. */
+export function buildSearchWhere(filters: SearchEventsInput, now: Date): Prisma.EventWhereInput {
+  return {
+    startsAt: { gt: now, gte: filters.from, lte: filters.to },
+    price: { gte: filters.minPrice, lte: filters.maxPrice },
+    category: filters.category,
+    name: filters.name ? insensitive(filters.name) : undefined,
+    venue: filters.venue ? insensitive(filters.venue) : undefined,
+    OR: filters.q ? [{ name: insensitive(filters.q) }, { venue: insensitive(filters.q) }] : undefined,
+  };
+}
+
 /** Business logic for managing events. */
 export class EventService {
   constructor(private readonly db: PrismaClient) {}
 
   /** All events that have not started yet, soonest first. */
   async listUpcoming(): Promise<EventDto[]> {
-    const events = await this.db.event.findMany({
-      where: { startsAt: { gt: new Date() } },
-      orderBy: { startsAt: 'asc' },
-    });
-    return events.map(toEventDto);
+    return this.search({});
   }
 
   /** Upcoming events matching every given filter. Text filters are partial and case-insensitive. */
   async search(filters: SearchEventsInput): Promise<EventDto[]> {
-    const contains = (value: string) => ({ contains: value, mode: 'insensitive' as const });
-    const now = new Date();
-    const from = filters.from && filters.from > now ? filters.from : now;
-
-    const where: Prisma.EventWhereInput = {
-      startsAt: { gt: from === now ? now : undefined, gte: from === now ? undefined : from, lte: filters.to },
-      price: { gte: filters.minPrice, lte: filters.maxPrice },
-      category: filters.category,
-      name: filters.name ? contains(filters.name) : undefined,
-      venue: filters.venue ? contains(filters.venue) : undefined,
-      OR: filters.q ? [{ name: contains(filters.q) }, { venue: contains(filters.q) }] : undefined,
-    };
-
-    const events = await this.db.event.findMany({ where, orderBy: { startsAt: 'asc' } });
+    const events = await this.db.event.findMany({
+      where: buildSearchWhere(filters, new Date()),
+      orderBy: { startsAt: 'asc' },
+    });
     return events.map(toEventDto);
   }
 

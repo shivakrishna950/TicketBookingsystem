@@ -72,4 +72,4 @@ export const searchEventsSchema = z
   })
   .refine((f) => !f.from || !f.to || f.from <= f.to, { message: 'from cannot be after to', path: ['from'] });
 
-export type SearchEventsInput = z.infer<typeof searchEventsSchema>;
+export type SearchEventsInput = Partial<z.infer<typeof searchEventsSchema>>;
