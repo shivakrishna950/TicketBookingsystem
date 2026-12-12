@@ -156,8 +156,8 @@ The API and database run on **Render** (defined in [`render.yaml`](render.yaml))
 **2. Frontend on Vercel**
 1. Vercel → **Add New → Project** → import this repository.
 2. Set **Root Directory** to `frontend`. Vercel detects Vite.
-3. Add the environment variable `VITE_API_URL` = `https://<your-service>.onrender.com`, then deploy.
-4. Back in Render, set `CORS_ORIGIN` on `eventra-api` to the Vercel URL (e.g. `https://ticketbookingsystem.vercel.app`). Render redeploys automatically.
+3. Deploy. `frontend/vercel.json` forwards every `/api/*` request to the Render API, so the browser only talks to the Vercel domain and no CORS setup is needed. If your Render URL differs, change the destination in `vercel.json`.
+4. Optional: set `VITE_API_URL` = `https://<your-service>.onrender.com` to make the browser call Render directly instead. In that case, also set `CORS_ORIGIN` on `eventra-api` to the Vercel URL.
 
 > Free-tier notes: a free Render web service sleeps after 15 minutes without traffic, so the first request can take up to about a minute. Render's free PostgreSQL expires after 30 days. For longer hosting, point `DATABASE_URL` at another PostgreSQL provider such as Neon.
 
