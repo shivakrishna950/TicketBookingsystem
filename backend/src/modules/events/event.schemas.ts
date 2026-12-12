@@ -40,8 +40,6 @@ export const updateEventSchema = createEventSchema
   .strict()
   .refine((data) => Object.keys(data).length > 0, 'Provide at least one field to update');
 
-export const eventIdSchema = z.object({ id: z.uuid() });
-
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
