@@ -48,4 +48,24 @@ describe('LoginPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
   })
+
+  it('validates the form with zod before calling the API', async () => {
+    renderLogin()
+    await userEvent.type(screen.getByLabelText(/email/i), 'not-an-email')
+    await userEvent.click(screen.getByRole('button', { name: /log in/i }))
+
+    expect(screen.getByText('Enter a valid email address')).toBeInTheDocument()
+    expect(screen.getByText('Enter your password')).toBeInTheDocument()
+    expect(screen.getByLabelText(/email/i)).toHaveAttribute('aria-invalid', 'true')
+    expect(authApi.login).not.toHaveBeenCalled()
+  })
+
+  it('clears a field error as soon as the value becomes valid', async () => {
+    renderLogin()
+    await userEvent.click(screen.getByRole('button', { name: /log in/i }))
+    expect(screen.getByText('Enter a valid email address')).toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText(/email/i), 'asha@example.com')
+    expect(screen.queryByText('Enter a valid email address')).not.toBeInTheDocument()
+  })
 })

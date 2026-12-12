@@ -38,15 +38,31 @@ describe('RegisterPage', () => {
     expect(authApi.register).toHaveBeenCalledWith('Asha', 'asha@example.com', 'secret123')
   })
 
-  it('checks password length and confirmation before submitting', async () => {
+  it('shows a zod validation message under each invalid field', async () => {
     renderRegister()
-    await userEvent.type(screen.getByLabelText(/full name/i), 'Asha')
-    await userEvent.type(screen.getByLabelText(/email/i), 'asha@example.com')
+    await userEvent.type(screen.getByLabelText(/email/i), 'asha@')
     await userEvent.type(screen.getByLabelText(/^password/i), 'short')
     await userEvent.type(screen.getByLabelText(/confirm password/i), 'different')
     await userEvent.click(screen.getByRole('button', { name: /create account/i }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Password must be at least 8 characters')
+    expect(screen.getByText('Enter your name')).toBeInTheDocument()
+    expect(screen.getByText('Enter a valid email address')).toBeInTheDocument()
+    expect(screen.getByText('Password must be at least 8 characters')).toBeInTheDocument()
+    expect(screen.getByText('Passwords do not match')).toBeInTheDocument()
+    expect(screen.getByLabelText(/full name/i)).toHaveAttribute('aria-invalid', 'true')
     expect(authApi.register).not.toHaveBeenCalled()
+  })
+
+  it('shows the server error, e.g. an email that is already registered', async () => {
+    const { ApiError } = await import('../api/client')
+    vi.mocked(authApi.register).mockRejectedValue(new ApiError('This email is already registered', 409))
+    renderRegister()
+    await userEvent.type(screen.getByLabelText(/full name/i), 'Asha')
+    await userEvent.type(screen.getByLabelText(/email/i), 'asha@example.com')
+    await userEvent.type(screen.getByLabelText(/^password/i), 'secret123')
+    await userEvent.type(screen.getByLabelText(/confirm password/i), 'secret123')
+    await userEvent.click(screen.getByRole('button', { name: /create account/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('This email is already registered')
   })
 })
