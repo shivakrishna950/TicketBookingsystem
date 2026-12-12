@@ -1,0 +1,46 @@
+import { z } from 'zod';
+import { Category } from '@prisma/client';
+
+const code = z
+  .string()
+  .trim()
+  .min(2, 'must be at least 2 characters')
+  .max(30)
+  .regex(/^[A-Za-z0-9_-]+$/, 'may only contain letters, numbers, "-" and "_"')
+  .transform((value) => value.toUpperCase());
+
+const text = (max: number) => z.string().trim().min(1, 'is required').max(max);
+
+const futureDate = z.coerce
+  .date({ error: 'must be a valid date and time' })
+  .refine((d) => d.getTime() > Date.now(), 'must be in the future');
+
+const price = z.number({ error: 'must be a number' }).min(0, 'cannot be negative').max(10_000_000).multipleOf(0.01, 'can have at most 2 decimal places');
+
+const seats = z.number({ error: 'must be a number' }).int('must be a whole number').min(0, 'cannot be negative').max(1_000_000);
+
+export const createEventSchema = z.object({
+  code,
+  name: text(150),
+  venue: text(150),
+  category: z.enum(Category, { error: `must be one of ${Object.values(Category).join(', ')}` }),
+  startsAt: futureDate,
+  price,
+  seatsAvailable: seats,
+  description: z.string().trim().max(2000).optional(),
+});
+
+/**
+ * Partial update. Seats are deliberately excluded: they only change through bookings,
+ * cancellations and the add-seats endpoint, so the count can never drift.
+ */
+export const updateEventSchema = createEventSchema
+  .omit({ seatsAvailable: true })
+  .partial()
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, 'Provide at least one field to update');
+
+export const eventIdSchema = z.object({ id: z.uuid() });
+
+export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
