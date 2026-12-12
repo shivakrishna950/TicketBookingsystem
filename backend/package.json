@@ -4,14 +4,15 @@
   "description": "REST API for the Eventra event ticket booking system",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "start:prod": "prisma migrate deploy && tsx prisma/seed.ts && node dist/server.js"
   },
   "author": "",
   "license": "ISC",
@@ -40,5 +41,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
 }

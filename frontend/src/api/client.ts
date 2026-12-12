@@ -1,6 +1,7 @@
 /** Small fetch wrapper: JSON in and out, bearer token, consistent errors. */
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? ''
+// Trailing slashes are removed so both "https://api.example.com" and "https://api.example.com/" work.
+const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 export const TOKEN_KEY = 'eventra.token'
 
 /** An error response from the API (or a network failure, status 0). */

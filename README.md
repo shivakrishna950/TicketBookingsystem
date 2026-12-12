@@ -19,6 +19,7 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 - [Screenshots](#screenshots)
 - [Getting started](#getting-started)
 - [Running the tests](#running-the-tests)
+- [Deployment](#deployment)
 - [API reference](#api-reference)
 - [Business rules and design decisions](#business-rules-and-design-decisions)
 - [Project structure](#project-structure)
@@ -135,6 +136,28 @@ cd frontend && npm test            # or: npm run test:coverage
 The full output, including per-file coverage, is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
 
 The backend tests are integration tests: they call the real Express app over HTTP and check both the responses and the database. They cover real database behaviour, including unique constraints, transactions and row locking. One test fires two bookings at the same time and checks that the event is never oversold.
+
+## Deployment
+
+**Live app:** _add the Vercel URL here once deployed_
+
+The API and database run on **Render** (defined in [`render.yaml`](render.yaml)); the frontend runs on **Vercel** (configured by [`frontend/vercel.json`](frontend/vercel.json)).
+
+**1. API + database on Render**
+1. Render dashboard → **New → Blueprint** → connect this GitHub repository.
+2. Render reads `render.yaml` and creates the `eventra-db` PostgreSQL database and the `eventra-api` web service. When prompted, enter:
+   - `ADMIN_PASSWORD`: the password for the seeded admin account.
+   - `CORS_ORIGIN`: your Vercel URL from step 2. You can enter `http://localhost:5173` for now and change it later.
+3. On every start, `npm run start:prod` applies migrations, seeds the admin (and sample events if the database is empty), then starts the API.
+4. Check it: `https://<your-service>.onrender.com/api/health` should return `{"status":"ok"}`.
+
+**2. Frontend on Vercel**
+1. Vercel → **Add New → Project** → import this repository.
+2. Set **Root Directory** to `frontend`. Vercel detects Vite.
+3. Add the environment variable `VITE_API_URL` = `https://<your-service>.onrender.com`, then deploy.
+4. Back in Render, set `CORS_ORIGIN` on `eventra-api` to the Vercel URL (e.g. `https://ticketbookingsystem.vercel.app`). Render redeploys automatically.
+
+> Free-tier notes: a free Render web service sleeps after 15 minutes without traffic, so the first request can take up to about a minute. Render's free PostgreSQL expires after 30 days. For longer hosting, point `DATABASE_URL` at another PostgreSQL provider such as Neon.
 
 ---
 
