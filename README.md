@@ -163,7 +163,7 @@ The backend tests are integration tests: they call the real Express app over HTT
    (JUnit test results and coverage are uploaded as build artifacts)
         │
         ├──► Render  deploys the API only when CI passes on main
-        │            (autoDeployTrigger: checksPass) and only if backend files changed (buildFilter)
+        │            (autoDeployTrigger: checksPass)
         └──► Vercel  builds and deploys the frontend on every push to main;
                      pull requests get their own preview URL
 ```

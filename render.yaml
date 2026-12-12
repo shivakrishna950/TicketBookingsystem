@@ -14,11 +14,6 @@ services:
     rootDir: backend
     # CD: deploy only after the GitHub Actions CI checks for the commit have passed.
     autoDeployTrigger: checksPass
-    # Only redeploy the API when backend files (or this blueprint) change.
-    buildFilter:
-      paths:
-        - backend/**
-        - render.yaml
     buildCommand: npm ci --include=dev && npm run build
     # Applies migrations, seeds the admin (and sample events on an empty DB), then starts the API.
     startCommand: npm run start:prod
