@@ -5,13 +5,14 @@ export const TOKEN_KEY = 'eventra.token'
 
 /** An error response from the API (or a network failure, status 0). */
 export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-    public readonly details?: Record<string, string>,
-  ) {
+  readonly status: number
+  readonly details?: Record<string, string>
+
+  constructor(message: string, status: number, details?: Record<string, string>) {
     super(message)
     this.name = 'ApiError'
+    this.status = status
+    this.details = details
   }
 }
 

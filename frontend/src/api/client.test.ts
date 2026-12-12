@@ -42,7 +42,7 @@ describe('apiRequest', () => {
 
   it("throws an ApiError carrying the server's message and status", async () => {
     fetchMock.mockResolvedValue(jsonResponse(409, { error: { message: 'Code taken' } }))
-    const error = await apiRequest('/api/things').catch((e) => e)
+    const error = (await apiRequest('/api/things').catch((e) => e)) as ApiError
     expect(error).toBeInstanceOf(ApiError)
     expect(error.message).toBe('Code taken')
     expect(error.status).toBe(409)
