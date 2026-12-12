@@ -83,6 +83,13 @@ export class EventService {
     ]);
   }
 
+  /** Increases seats available atomically. */
+  async addSeats(id: string, seats: number): Promise<EventDto> {
+    await this.findOrThrow(id);
+    const event = await this.db.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
+    return toEventDto(event);
+  }
+
   private async findOrThrow(id: string) {
     const event = await this.db.event.findUnique({ where: { id } });
     if (!event) throw new NotFoundError('Event not found');
