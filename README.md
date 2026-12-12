@@ -2,6 +2,8 @@
 
 Eventra is a full-stack event ticket booking app. Users sign up, browse and search upcoming concerts, conferences, sports matches and theatre shows, book tickets and manage their bookings. Admins create, edit and delete events and release more seats.
 
+**🌐 Live demo: https://ticket-bookingsystem-six.vercel.app**
+
 It was built for the Incubyte TDD kata with **test-driven development**: the backend was written in Red → Green → Refactor steps, which you can follow in the commit history.
 
 | | |
@@ -139,7 +141,7 @@ The backend tests are integration tests: they call the real Express app over HTT
 
 ## Deployment
 
-**Live app:** _add the Vercel URL here once deployed_
+**Live app:** https://ticket-bookingsystem-six.vercel.app · **API:** https://eventra-api-ol5w.onrender.com/api/health (free tier: the first request after a quiet period can take ~1 minute while the API wakes up)
 
 The API and database run on **Render** (defined in [`render.yaml`](render.yaml)); the frontend runs on **Vercel** (configured by [`frontend/vercel.json`](frontend/vercel.json)).
 
