@@ -1,0 +1,15 @@
+# Local PostgreSQL for development and tests.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: eventra
+      POSTGRES_PASSWORD: eventra
+      POSTGRES_DB: eventra
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
