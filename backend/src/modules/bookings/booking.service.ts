@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
-import { NotFoundError, ValidationError } from '../../errors/AppError';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../errors/AppError';
 import { toBookingDto, type BookingDto } from './booking.serializer';
 
 /** Business logic for booking tickets. */
@@ -29,6 +29,45 @@ export class BookingService {
         include: { event: true },
       });
       return toBookingDto(booking);
+    });
+  }
+
+  /** All bookings of one user, newest first. */
+  async listForUser(userId: string): Promise<BookingDto[]> {
+    const bookings = await this.db.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: { bookedAt: 'desc' },
+    });
+    return bookings.map(toBookingDto);
+  }
+
+  /**
+   * Cancels a booking and returns its tickets to the event.
+   * The booking row is locked so two simultaneous cancellations cannot both restore seats.
+   */
+  async cancel(userId: string, bookingId: string): Promise<BookingDto> {
+    return this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Booking" WHERE id = ${bookingId} FOR UPDATE`;
+      const booking = await tx.booking.findUnique({ where: { id: bookingId }, include: { event: true } });
+
+      if (!booking) throw new NotFoundError('Booking not found');
+      if (booking.userId !== userId) throw new ForbiddenError('You can only cancel your own bookings');
+      if (booking.status === 'CANCELLED') throw new ConflictError('This booking has already been cancelled');
+      if (booking.event.startsAt <= new Date()) {
+        throw new ValidationError('This event has already started, so the booking can no longer be cancelled');
+      }
+
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      });
+      const cancelled = await tx.booking.update({
+        where: { id: bookingId },
+        data: { status: 'CANCELLED', cancelledAt: new Date() },
+        include: { event: true },
+      });
+      return toBookingDto(cancelled);
     });
   }
 }
