@@ -1,10 +1,11 @@
-import type { Prisma, PrismaClient } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
+import type { Db } from '../../lib/prisma';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../errors/AppError';
 import { toBookingDto, type BookingDto } from './booking.serializer';
 
 /** Business logic for booking tickets. */
 export class BookingService {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(private readonly db: Db) {}
 
   /**
    * Books tickets for an event inside one transaction.

@@ -48,6 +48,11 @@ model Event {
   price          Decimal   @db.Decimal(10, 2)
   seatsAvailable Int
   description    String?
+  /// Optional picture (JPEG/PNG/WebP). Excluded from queries by default; see src/lib/prisma.ts.
+  imageData      Bytes?
+  imageType      String?
+  /// Changes on every upload; used to version the public image URL for caching.
+  imageUpdatedAt DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   bookings       Booking[]

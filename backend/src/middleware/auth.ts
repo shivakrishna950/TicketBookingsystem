@@ -1,5 +1,6 @@
 import type { RequestHandler, Response } from 'express';
-import type { PrismaClient, Role } from '@prisma/client';
+import type { Role } from '@prisma/client';
+import type { Db } from '../lib/prisma';
 import { ForbiddenError, UnauthorizedError } from '../errors/AppError';
 import { verifyToken } from '../lib/tokens';
 
@@ -13,7 +14,7 @@ export interface AuthUser {
  * Requires a valid "Authorization: Bearer <token>" header.
  * The user is re-loaded from the database so deleted accounts and role changes take effect immediately.
  */
-export function authenticate(db: PrismaClient): RequestHandler {
+export function authenticate(db: Db): RequestHandler {
   return async (req, res, next) => {
     const header = req.headers.authorization;
     if (!header?.startsWith('Bearer ')) return next(new UnauthorizedError());

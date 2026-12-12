@@ -10,7 +10,8 @@
  */
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
-import { PrismaClient, type Category } from '@prisma/client';
+import type { Category } from '@prisma/client';
+import { createPrismaClient, type Db } from '../src/lib/prisma';
 
 export interface SeedOptions {
   adminEmail: string;
@@ -50,7 +51,7 @@ export function sampleEvents(): SampleEvent[] {
   ];
 }
 
-export async function seed(db: PrismaClient, { adminEmail, adminPassword }: SeedOptions): Promise<void> {
+export async function seed(db: Db, { adminEmail, adminPassword }: SeedOptions): Promise<void> {
   const email = adminEmail.trim().toLowerCase();
   const passwordHash = await bcrypt.hash(adminPassword, 10);
   await db.user.upsert({
@@ -66,7 +67,7 @@ export async function seed(db: PrismaClient, { adminEmail, adminPassword }: Seed
 
 if (require.main === module) {
   dotenv.config({ quiet: true });
-  const db = new PrismaClient();
+  const db = createPrismaClient();
   const options = {
     adminEmail: process.env.ADMIN_EMAIL ?? 'admin@eventra.dev',
     adminPassword: process.env.ADMIN_PASSWORD ?? 'Admin@12345',

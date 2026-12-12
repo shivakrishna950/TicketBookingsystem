@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import type { PrismaClient } from '@prisma/client';
+import type { Db } from './lib/prisma';
 import { authenticate } from './middleware/auth';
 import { AuthService } from './modules/auth/auth.service';
 import { BookingService } from './modules/bookings/booking.service';
@@ -18,7 +18,7 @@ export interface Container {
  * Routers receive what they need instead of constructing it (dependency inversion), so they
  * stay thin and any service can be replaced, e.g. with a fake in a unit test.
  */
-export function createContainer(db: PrismaClient): Container {
+export function createContainer(db: Db): Container {
   return {
     requireAuth: authenticate(db),
     authService: new AuthService(db),

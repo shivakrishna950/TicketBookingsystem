@@ -1,7 +1,9 @@
-import { Prisma, type PrismaClient } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import type { Db } from '../../lib/prisma';
 import { ConflictError, NotFoundError } from '../../errors/AppError';
 import type { CreateEventInput, SearchEventsInput, UpdateEventInput } from './event.schemas';
 import { toEventDto, type EventDto } from './event.serializer';
+import { decodeImage } from './event-image';
 
 const duplicateCode = (code: string) => new ConflictError(`An event with code "${code}" already exists`);
 
@@ -25,7 +27,7 @@ export function buildSearchWhere(filters: SearchEventsInput, now: Date): Prisma.
 
 /** Business logic for managing events. */
 export class EventService {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(private readonly db: Db) {}
 
   /** All events that have not started yet, soonest first. */
   async listUpcoming(): Promise<EventDto[]> {
@@ -88,6 +90,33 @@ export class EventService {
     await this.findOrThrow(id);
     const event = await this.db.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
     return toEventDto(event);
+  }
+
+  /** Stores (or replaces) the event's picture from a base64 data URL. */
+  async setImage(id: string, dataUrl: string): Promise<EventDto> {
+    await this.findOrThrow(id);
+    const image = decodeImage(dataUrl);
+    const event = await this.db.event.update({
+      where: { id },
+      data: { imageData: new Uint8Array(image.data), imageType: image.type, imageUpdatedAt: new Date() },
+    });
+    return toEventDto(event);
+  }
+
+  async removeImage(id: string): Promise<EventDto> {
+    await this.findOrThrow(id);
+    const event = await this.db.event.update({
+      where: { id },
+      data: { imageData: null, imageType: null, imageUpdatedAt: null },
+    });
+    return toEventDto(event);
+  }
+
+  /** The picture's bytes and content type. Throws NotFoundError if the event has no picture. */
+  async getImage(id: string): Promise<{ type: string; data: Buffer }> {
+    const event = await this.db.event.findUnique({ where: { id }, select: { imageData: true, imageType: true } });
+    if (!event?.imageData || !event.imageType) throw new NotFoundError('This event has no picture');
+    return { type: event.imageType, data: Buffer.from(event.imageData) };
   }
 
   private async findOrThrow(id: string) {

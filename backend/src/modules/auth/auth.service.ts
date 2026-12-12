@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
-import type { PrismaClient, User } from '@prisma/client';
+import type { User } from '@prisma/client';
+import type { Db } from '../../lib/prisma';
 import { ConflictError, UnauthorizedError } from '../../errors/AppError';
 import { signToken } from '../../lib/tokens';
 import type { LoginInput, RegisterInput } from './auth.schemas';
@@ -20,7 +21,7 @@ function toPublicUser(user: User): PublicUser {
 
 /** Handles account creation and credential checks. */
 export class AuthService {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(private readonly db: Db) {}
 
   /** Registers a new standard user. Admins are only created by the seed script. */
   async register(input: RegisterInput): Promise<AuthResult> {

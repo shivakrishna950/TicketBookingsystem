@@ -1,4 +1,5 @@
-import type { Booking, Event } from '@prisma/client';
+import type { Booking } from '@prisma/client';
+import { imageUrlFor, type EventRecord } from '../events/event.serializer';
 
 /** JSON shape of a booking, with a summary of its event so clients need no second request. */
 export interface BookingDto {
@@ -13,13 +14,14 @@ export interface BookingDto {
     code: string;
     name: string;
     venue: string;
-    category: Event['category'];
+    category: EventRecord['category'];
     startsAt: string;
     price: number;
+    imageUrl: string | null;
   };
 }
 
-export function toBookingDto(booking: Booking & { event: Event }): BookingDto {
+export function toBookingDto(booking: Booking & { event: EventRecord }): BookingDto {
   const { event } = booking;
   return {
     id: booking.id,
@@ -36,6 +38,7 @@ export function toBookingDto(booking: Booking & { event: Event }): BookingDto {
       category: event.category,
       startsAt: event.startsAt.toISOString(),
       price: event.price.toNumber(),
+      imageUrl: imageUrlFor(event),
     },
   };
 }
