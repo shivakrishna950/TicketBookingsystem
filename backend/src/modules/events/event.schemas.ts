@@ -40,6 +40,11 @@ export const updateEventSchema = createEventSchema
   .strict()
   .refine((data) => Object.keys(data).length > 0, 'Provide at least one field to update');
 
+/** Body of POST /api/events/:id/add-seats. */
+export const addSeatsSchema = z.object({
+  seats: z.number({ error: 'must be a number' }).int('must be a whole number').min(1, 'must be at least 1').max(100_000),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 

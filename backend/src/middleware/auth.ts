@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express';
+import type { RequestHandler, Response } from 'express';
 import type { PrismaClient, Role } from '@prisma/client';
 import { ForbiddenError, UnauthorizedError } from '../errors/AppError';
 import { verifyToken } from '../lib/tokens';
@@ -36,8 +36,14 @@ export function authenticate(db: PrismaClient): RequestHandler {
 /** Allows the request through only if the authenticated user has one of the given roles. */
 export function requireRole(...roles: Role[]): RequestHandler {
   return (_req, res, next) => {
-    const user = res.locals.user as AuthUser | undefined;
-    if (!user || !roles.includes(user.role)) return next(new ForbiddenError());
+    if (!roles.includes(currentUser(res).role)) return next(new ForbiddenError());
     next();
   };
+}
+
+/** The user set by `authenticate`. Only call this in handlers that run after it. */
+export function currentUser(res: Response): AuthUser {
+  const user = res.locals.user as AuthUser | undefined;
+  if (!user) throw new UnauthorizedError();
+  return user;
 }
