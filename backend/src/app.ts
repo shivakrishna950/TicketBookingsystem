@@ -25,7 +25,7 @@ export function createApp(container: Container = createContainer(prisma)) {
     res.json({ status: 'ok' });
   });
 
-  app.use('/api/auth', authRouter(container.authService));
+  app.use('/api/auth', authRouter(container.authService, container.loginLimiter));
   // Booking routes are mounted first: "/api/events/:id/book" belongs to the bookings module.
   app.use('/api', bookingRouter(container.bookingService, container.requireAuth));
   // Picture routes come before the events router, whose routes all require login: GET image is public.

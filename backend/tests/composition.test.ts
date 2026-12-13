@@ -19,6 +19,7 @@ describe('createApp with injected dependencies', () => {
     return {
       requireAuth: loggedInAs(role),
       authService: {},
+      loginLimiter: { middleware: (_req: unknown, _res: unknown, next: () => void) => next(), reset: async () => {} },
       eventService: { listUpcoming: jest.fn().mockResolvedValue([{ id: 'e1', name: 'Fake event' }]) },
       bookingService: { listForUser: jest.fn().mockResolvedValue([]) },
     } as unknown as Container & {

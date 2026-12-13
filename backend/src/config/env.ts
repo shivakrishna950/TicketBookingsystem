@@ -18,6 +18,12 @@ export function parseOrigins(value: string | undefined): string[] {
   return origins.length > 0 ? origins : ['http://localhost:5173'];
 }
 
+/** Reads a whole number above zero, or returns the fallback for anything missing or invalid. */
+export function positiveInt(value: string | undefined, fallback: number): number {
+  const n = Number(value);
+  return value && Number.isInteger(n) && n > 0 ? n : fallback;
+}
+
 /** Typed, validated application configuration. */
 export const env = {
   databaseUrl: required('DATABASE_URL'),
@@ -25,4 +31,7 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
   port: Number(process.env.PORT ?? 4000),
   corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
+  /** Failed logins allowed per account within the window before it is temporarily blocked. */
+  loginMaxAttempts: positiveInt(process.env.LOGIN_MAX_ATTEMPTS, 5),
+  loginWindowMinutes: positiveInt(process.env.LOGIN_WINDOW_MINUTES, 15),
 };
