@@ -157,7 +157,7 @@ Both apps also have `npm run lint` (oxlint, warnings fail the build) and `npm ru
 
 | Suite | Result | Line coverage |
 |---|---|---|
-| Backend: Jest + Supertest, real PostgreSQL | **123 / 123 passed** | 97.92% |
+| Backend: Jest + Supertest, real PostgreSQL | **130 / 130 passed** | 98.03% |
 | Frontend: Vitest + React Testing Library | **125 / 125 passed** | 88.32% |
 
 The full output, including per-file coverage, is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
@@ -220,7 +220,7 @@ All endpoints except register, login and the event picture GET need `Authorizati
 | Method | Path | Access | Description |
 |---|---|---|---|
 | POST | `/api/auth/register` | Public | `{ name, email, password }` → `201 { user, token }` |
-| POST | `/api/auth/login` | Public | `{ email, password }` → `{ user, token }` |
+| POST | `/api/auth/login` | Public | `{ email, password }` → `{ user, token }`. `429` after 5 failed attempts for the same account in 15 minutes |
 | GET | `/api/events` | User | Upcoming events, soonest first |
 | GET | `/api/events/search` | User | Query: `q`, `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` (all optional, combined with AND) |
 | GET | `/api/events/:id` | User | One event |
@@ -235,7 +235,7 @@ All endpoints except register, login and the event picture GET need `Authorizati
 | GET | `/api/bookings/me` | User | The caller's bookings, newest first |
 | POST | `/api/bookings/:id/cancel` | Owner only | Cancels the booking and returns its seats |
 
-Status codes: `400` validation or business-rule violation · `401` missing or invalid token · `403` wrong role or not the owner · `404` not found (including malformed IDs) · `409` conflict (duplicate code, already cancelled, event has bookings) · `413` request body too large.
+Status codes: `400` validation or business-rule violation · `401` missing or invalid token · `403` wrong role or not the owner · `404` not found (including malformed IDs) · `409` conflict (duplicate code, already cancelled, event has bookings) · `413` request body too large · `429` too many failed logins.
 
 ---
 
@@ -259,6 +259,7 @@ Status codes: `400` validation or business-rule violation · `401` missing or in
 - **Money** is stored as PostgreSQL `DECIMAL` and shown in Indian rupees (₹). **Times** are stored in UTC and shown in the viewer's local time zone.
 - **A malformed ID returns `404`, not `400`**, because it can never match a row.
 - **The JWT is checked against the database on every request**, so a deleted user or a changed role takes effect immediately.
+- **Login is rate limited per account.** After 5 failed attempts for the same email within 15 minutes (`LOGIN_MAX_ATTEMPTS`, `LOGIN_WINDOW_MINUTES`), further attempts get `429` with a `Retry-After` header and a message saying when to try again. Even the right password is refused during the block, so guessing stays slow. A successful login resets the counter. The key is the account rather than the IP address, because behind Vercel's proxy and Render's load balancer visitors can share IP addresses, and an IP limit could block real users. The trade-off is that someone could deliberately lock an account for 15 minutes. The counter lives in memory, which suits one API instance; several instances would need a shared store such as Redis.
 - **Event pictures are stored in PostgreSQL** (`bytea`), not on the server's disk, because free hosts like Render wipe the disk on every deploy. The bytes are left out of every event query by default (Prisma `omit`) and served from their own URL. That URL changes when the picture changes, so browsers can cache it for a year. The picture URL is public so a plain `<img>` tag can load it; event pictures aren't sensitive.
 - **Validation runs in both places.** The browser checks forms with Zod for instant feedback, and the API checks the same rules with Zod again, because a browser check can always be bypassed.
 

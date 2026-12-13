@@ -25,7 +25,7 @@ export const steps = [
 /** Facts that can be checked in this repository; no invented customers or testimonials. */
 export const facts = [
   { value: '4', label: 'event categories, from stadium finals to small theatre nights' },
-  { value: '123', label: 'automated API checks run on every change we ship' },
+  { value: '130', label: 'automated API checks run on every change we ship' },
   { value: '0', label: 'seats oversold when two people race for the last one in our tests' },
 ]
 

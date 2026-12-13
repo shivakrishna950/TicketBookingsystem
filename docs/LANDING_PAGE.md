@@ -52,7 +52,7 @@ No testimonials or customer numbers are shown, because none exist yet and the sk
 them. The proof section states facts about the product that can be checked in this repository:
 
 - 4 event categories
-- 123 automated API checks run on every change
+- 130 automated API checks run on every change
 - 0 seats oversold in the concurrent booking test
 
 ## 6. FAQ
