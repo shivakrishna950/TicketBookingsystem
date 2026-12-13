@@ -10,7 +10,7 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 
 | | |
 |---|---|
-| **Frontend** | React 19, TypeScript, Tailwind CSS v4, React Router, Vite |
+| **Frontend** | React 19, TypeScript, Tailwind CSS v4, React Router, Vite, Geist font, Phosphor icons |
 | **Backend** | Node.js, Express 5, TypeScript, Zod validation, JWT auth (bcrypt password hashing) |
 | **Database** | PostgreSQL 16 with the Prisma ORM and migrations |
 | **Tests** | Jest + Supertest (API, against a real PostgreSQL test database); Vitest + React Testing Library (UI) |
@@ -34,10 +34,18 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 
 ## Features
 
+**Public landing page** at `/`, built from a landing page design skill (plan in [`docs/LANDING_PAGE.md`](docs/LANDING_PAGE.md)): hero with one primary action (*Create free account*), a large tagline whose words light up one at a time as you scroll, benefits, how it works, facts about how it is built (no invented testimonials or customer numbers), a FAQ (also published as `FAQPage` structured data) and a final call to action. There are also privacy and terms pages, a branded 404, a skip to content link, and title, description and social sharing tags.
+
+**Design system: "iron and emerald"**, an original dark cinematic theme (it uses no names, logos or artwork from any film or studio):
+- **Type:** one typeface (Geist; Geist Mono only for codes and prices), named text styles (`heading-1` to `caption-5`) on Tailwind's scale, no ultra bold weights.
+- **Colour and spacing:** flat backgrounds from a fixed set of dark surfaces with one emerald accent. The only gradient is on hero heading text. Spacing comes from a fixed scale.
+- **Motion:** one weighted easing curve for all motion, sections that rise into view once, and a floating navbar with a full height mobile menu whose links rise in one after another.
+- **Accessibility:** every animation respects "reduce motion".
+
 **For everyone (logged in)**
 - Register and log in. Sessions use JWT access tokens. Both forms are validated in the browser with **Zod** (the same rules as the API): clear per-field messages, a show/hide password toggle, and a "confirm password" check.
 - **Light and dark mode** with a toggle in the navbar and on the login page. It follows the system setting until you choose, remembers your choice, and never flashes the wrong theme on load.
-- A dashboard of all upcoming events, soonest first, with a colour scheme per category, a price and a live seat count ("4 seats left" turns amber when seats run low).
+- A dashboard of all upcoming events (`/events`), soonest first, with an icon and badge colour per category, a price and a live seat count ("4 seats left" turns amber when seats run low).
 - Search and filter by free text (name or venue), category, date range and price range.
 - A **Book** button with a ticket picker (− / + or type a number) and a live total. The button is disabled and labelled **Sold out** or **Event started** when booking isn't possible.
 - A **My bookings** page with stats (upcoming bookings, active tickets, total spent), status badges, and a **Cancel booking** button (with a confirmation step) only on bookings that can still be cancelled.
@@ -47,7 +55,7 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 - **Event pictures**: drag and drop or choose a JPEG, PNG or WebP in the event form. The browser resizes it (max 1600 px, JPEG) before upload; the API checks the type by its file signature and limits it to 2 MB, stores it in PostgreSQL, and serves it with long-lived caching. Events without a picture show category artwork.
 - Server errors are shown in the dialog, e.g. `An event with code "CONC-001" already exists`.
 
-**3D effects**: event cards and the dashboard banner tilt toward the mouse in 3D with a soft light glare, and the tickets on the login page sit at different depths so they move with parallax. It's pure CSS 3D transforms driven by a small tested hook, with no extra library and no re-render per mouse move. It is switched off on touch screens and for people who set "reduce motion".
+**3D effects**: event cards and the dashboard banner tilt toward the mouse in 3D, and the tickets on the login page sit at different depths so they move with parallax. It's pure CSS 3D transforms driven by a small tested hook, with no extra library and no re-render per mouse move. It is switched off on touch screens and for people who set "reduce motion".
 
 **Kitten mascot**: every 25 to 60 seconds a small hand-drawn SVG kitten peeks up from the bottom of the screen (looks around, blinks, a heart pops up) or strolls across it wagging its tail, then disappears. It is purely decorative: hidden from screen readers, clicks pass through it, it sits below dialogs and toasts, and it never appears for people who set "reduce motion".
 
@@ -59,6 +67,9 @@ It was built for the Incubyte TDD kata with **test-driven development**: the bac
 
 | | |
 |---|---|
+| **Landing page (dark)**<br>![Landing dark](docs/screenshots/20-landing-hero-dark.png) | **Landing page (light)**<br>![Landing light](docs/screenshots/21-landing-hero-light.png) |
+| **Whole landing page**<br><img src="docs/screenshots/22-landing-full-dark.png" width="400"> | **Branded 404**<br>![404](docs/screenshots/23-not-found.png) |
+| **Mobile: landing**<br><img src="docs/screenshots/25-mobile-landing.png" width="260"> | **Mobile: full height menu**<br><img src="docs/screenshots/24-mobile-menu.png" width="260"> |
 | **Events dashboard**<br>![Dashboard](docs/screenshots/02-events-dashboard.png) | **Search & filters**<br>![Search](docs/screenshots/03-search-filters.png) |
 | **Booking tickets**<br>![Booking dialog](docs/screenshots/04-booking-dialog.png) | **My bookings**<br>![My bookings](docs/screenshots/05-my-bookings.png) |
 | **Cancel with confirmation**<br>![Cancel](docs/screenshots/06-cancel-confirm.png) | **Cancelled booking**<br>![Cancelled](docs/screenshots/07-booking-cancelled.png) |
@@ -121,7 +132,7 @@ In development, Vite proxies `/api` to `http://localhost:4000`. For a separate d
 | Role | Email | Password |
 |---|---|---|
 | Admin | `admin@eventra.dev` | `Admin@12345` (set by `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env`) |
-| User | register a new account on the sign-up page | |
+| User | register a new account on the sign up page | |
 
 ### Production build
 ```bash
@@ -147,7 +158,7 @@ Both apps also have `npm run lint` (oxlint, warnings fail the build) and `npm ru
 | Suite | Result | Line coverage |
 |---|---|---|
 | Backend: Jest + Supertest, real PostgreSQL | **123 / 123 passed** | 97.92% |
-| Frontend: Vitest + React Testing Library | **92 / 92 passed** | 82.22% |
+| Frontend: Vitest + React Testing Library | **125 / 125 passed** | 88.32% |
 
 The full output, including per-file coverage, is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
 
@@ -241,7 +252,7 @@ Status codes: `400` validation or business-rule violation · `401` missing or in
 
 **Decisions where the brief left room**
 - **Admins are created only by the seed script.** Anyone could pick "admin" at sign-up if registration accepted a role, so any `role` sent to register is ignored.
-- **Event endpoints require login**, as the brief marks them "Protected". Visitors see the login page first.
+- **Event endpoints require login**, as the brief marks them "Protected". Visitors see the public landing page, and the events dashboard at `/events` asks them to log in.
 - **Seats change only through bookings, cancellations and `add-seats`.** `PUT` rejects `seatsAvailable`, so the count can't drift from actual bookings.
 - **Deleting an event with confirmed bookings is refused** (`409`), so customers never lose a booking without notice. Cancelled bookings are removed along with the event.
 - **The event list and search return upcoming events only**, which includes sold-out ones so the UI can show them as sold out.
@@ -273,13 +284,15 @@ frontend/
   src/
     api/                     fetch client (token, errors, 401 → logout) + endpoint modules
     context/                 AuthProvider (session state) + useAuth
-    hooks/                   useAsyncData (loading/error/reload, ignores stale responses), useToast
-    lib/                     pure rules (canBook / canCancel), formatting, dates, category styles
-    components/              EventCard, BookTicketsDialog, EventFormDialog, AddSeatsDialog, ...
-    pages/                   Login, Register, Events (dashboard), MyBookings
+    hooks/                   useAsyncData (loading/error/reload, ignores stale responses), useZodForm, useToast
+    lib/                     pure rules (canBook / canCancel), formatting, dates, category styles, tilt and mascot maths, motion
+    content/landing.ts       landing page copy, kept apart from layout
+    components/              Navbar, Reveal, TaglineReveal, TicketStack, Tilt, Mascot, EventCard, dialogs, ...
+    pages/                   Landing, Login, Register, Events (dashboard), MyBookings, Legal (privacy/terms), NotFound
+    index.css                design tokens, named text styles, buttons, motion
 .github/workflows/ci.yml     CI pipeline
 render.yaml                  Render blueprint (API + PostgreSQL)
-docs/                        screenshots, TEST_REPORT.md
+docs/                        screenshots, TEST_REPORT.md, LANDING_PAGE.md (landing page plan)
 prompts/                     AI chat history (see "My AI Usage")
 ```
 

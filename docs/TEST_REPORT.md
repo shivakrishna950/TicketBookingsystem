@@ -1,11 +1,11 @@
 # Test Report
 
-Generated on 2026-12-12 by running the suites locally against PostgreSQL 16.
+Generated on 2026-12-13 by running the suites locally against PostgreSQL 16.
 
 | Suite | Tool | Result | Line coverage |
 |---|---|---|---|
 | Backend (API, integration tests on a real PostgreSQL test DB) | Jest + Supertest | **123 / 123 passed** (11 suites) | 97.92% |
-| Frontend (components, pages, logic) | Vitest + React Testing Library | **92 / 92 passed** (20 files) | 82.22% |
+| Frontend (components, pages, logic) | Vitest + React Testing Library | **125 / 125 passed** (30 files) | 88.32% |
 
 These are the same commands the CI pipeline runs on every push. To regenerate:
 
@@ -243,42 +243,51 @@ Ran all test suites.
 RUN  v5.1.2 /home/user/eventra/frontend
       Coverage enabled with v8
 
- ✓ src/pages/LoginPage.test.tsx (4 tests) 1140ms
+ ✓ src/pages/LoginPage.test.tsx (4 tests) 988ms
    ✓ LoginPage (4)
-     ✓ logs in, stores the token and goes to the events page 473ms
- ✓ src/components/EventFormDialog.test.tsx (7 tests) 1375ms
-   ✓ EventFormDialog (7)
-     ✓ creates an event from the form 468ms
-     ✓ shows a duplicate-code error from the server 315ms
-     ✓ uploads the chosen picture after creating the event 335ms
- ✓ src/pages/RegisterPage.test.tsx (3 tests) 1360ms
+     ✓ logs in, stores the token and goes to the events page 449ms
+ ✓ src/pages/RegisterPage.test.tsx (3 tests) 1142ms
    ✓ RegisterPage (3)
-     ✓ creates an account and logs the user in 682ms
-     ✓ shows the server error, e.g. an email that is already registered 406ms
- ✓ src/components/BookTicketsDialog.test.tsx (5 tests) 310ms
- ✓ src/components/SearchFilters.test.tsx (3 tests) 370ms
- ✓ src/pages/EventsPage.test.tsx (6 tests) 539ms
- ✓ src/hooks/useAsyncData.test.ts (5 tests) 248ms
- ✓ src/components/AddSeatsDialog.test.tsx (2 tests) 192ms
- ✓ src/components/EventCard.test.tsx (8 tests) 218ms
- ✓ src/components/ImagePicker.test.tsx (3 tests) 178ms
- ✓ src/context/ThemeProvider.test.tsx (4 tests) 127ms
- ✓ src/pages/MyBookingsPage.test.tsx (4 tests) 221ms
- ✓ src/api/client.test.ts (6 tests) 19ms
- ✓ src/components/ProtectedRoute.test.tsx (2 tests) 35ms
- ✓ src/components/BookingCard.test.tsx (5 tests) 155ms
- ✓ src/lib/image.test.ts (5 tests) 14ms
- ✓ src/lib/authSchemas.test.ts (10 tests) 14ms
- ✓ src/api/events.test.ts (3 tests) 9ms
- ✓ src/lib/format.test.ts (3 tests) 9ms
+     ✓ creates an account and logs the user in 585ms
+     ✓ shows the server error, e.g. an email that is already registered 304ms
+ ✓ src/components/EventFormDialog.test.tsx (7 tests) 1241ms
+   ✓ EventFormDialog (7)
+     ✓ creates an event from the form 427ms
+     ✓ shows a duplicate-code error from the server 326ms
+ ✓ src/pages/LandingPage.test.tsx (5 tests) 369ms
+ ✓ src/pages/EventsPage.test.tsx (6 tests) 516ms
+ ✓ src/components/SearchFilters.test.tsx (3 tests) 394ms
+ ✓ src/hooks/useAsyncData.test.ts (5 tests) 244ms
+ ✓ src/components/BookTicketsDialog.test.tsx (5 tests) 322ms
+ ✓ src/App.test.tsx (5 tests) 258ms
+ ✓ src/components/EventCard.test.tsx (8 tests) 241ms
+ ✓ src/components/AddSeatsDialog.test.tsx (2 tests) 211ms
+ ✓ src/pages/MyBookingsPage.test.tsx (4 tests) 232ms
+ ✓ src/components/ImagePicker.test.tsx (3 tests) 204ms
+ ✓ src/components/Navbar.test.tsx (2 tests) 181ms
+ ✓ src/components/BookingCard.test.tsx (5 tests) 142ms
+ ✓ src/context/ThemeProvider.test.tsx (4 tests) 142ms
+ ✓ src/components/TaglineReveal.test.tsx (3 tests) 104ms
+ ✓ src/components/Mascot.test.tsx (4 tests) 59ms
+ ✓ src/components/Tilt.test.tsx (2 tests) 44ms
+ ✓ src/pages/NotFoundPage.test.tsx (1 test) 99ms
+ ✓ src/components/Reveal.test.tsx (2 tests) 47ms
+ ✓ src/components/ProtectedRoute.test.tsx (2 tests) 39ms
+ ✓ src/lib/image.test.ts (5 tests) 15ms
+ ✓ src/api/client.test.ts (6 tests) 14ms
+ ✓ src/lib/authSchemas.test.ts (10 tests) 11ms
+ ✓ src/lib/mascot.test.ts (5 tests) 6ms
+ ✓ src/api/events.test.ts (3 tests) 6ms
  ✓ src/lib/eventRules.test.ts (4 tests) 6ms
+ ✓ src/lib/format.test.ts (3 tests) 6ms
+ ✓ src/lib/tilt.test.ts (4 tests) 6ms
 
- Test Files  20 passed (20)
-      Tests  92 passed (92)
-   Start at  12:45:45
-   Duration  8.56s (environment 42%, tests 30%, setup 12%, import 10%, worker 3%, transform 2%)
+ Test Files  30 passed (30)
+      Tests  125 passed (125)
+   Start at  04:08:21
+   Duration  17.60s (import 40%, environment 31%, tests 16%, setup 9%, worker 2%, transform 1%)
 
-Environment  jsdom was created 20 times · 9.04s total, 42% of tracked time
+Environment  jsdom was created 30 times · 14.36s total, 31% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
@@ -287,29 +296,33 @@ JUNIT report written to /home/user/eventra/frontend/reports/junit.xml
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   80.37 |    82.26 |   73.54 |   82.22 |                   
- src               |      25 |        0 |       0 |      25 |                   
-  App.tsx          |       0 |        0 |       0 |       0 | 15-20             
+All files          |   85.73 |     85.1 |   82.07 |   88.32 |                   
+ src               |     100 |       50 |     100 |     100 |                   
+  App.tsx          |     100 |       50 |     100 |     100 | 20                
  src/api           |   77.61 |     92.1 |   26.31 |   82.35 |                   
   auth.ts          |      50 |      100 |       0 |      50 | 5,8               
   bookings.ts      |      50 |      100 |       0 |      60 | 5,10              
   client.ts        |   96.29 |       95 |      80 |     100 | 59                
   events.ts        |      70 |    88.88 |   11.11 |      75 | 19-20,26,31,35    
- src/components    |   80.26 |    84.09 |   74.07 |   82.29 |                   
+ src/components    |   87.73 |    87.77 |   85.71 |   90.96 |                   
   ...atsDialog.tsx |    87.5 |    86.66 |     100 |   93.33 | 29                
-  AppLayout.tsx    |       0 |      100 |       0 |       0 | 6                 
+  AppLayout.tsx    |       0 |      100 |       0 |       0 | 7                 
   ...etsDialog.tsx |    92.3 |    89.47 |   85.71 |   95.45 | 61                
-  BookingCard.tsx  |     100 |    94.11 |     100 |     100 | 52                
+  BookingCard.tsx  |     100 |    94.11 |     100 |     100 | 53                
   ...irmDialog.tsx |   77.77 |       80 |     100 |   77.77 | 24-25             
   EventCard.tsx    |     100 |    94.44 |     100 |     100 | 20                
   ...ormDialog.tsx |   92.98 |    93.84 |     100 |   97.61 | 102               
   ImagePicker.tsx  |   65.51 |    81.25 |   44.44 |   65.38 | 29,37-39,60,71-76 
-  Modal.tsx        |     100 |       50 |     100 |     100 | 14                
-  Navbar.tsx       |       0 |        0 |       0 |       0 | 7-30              
+  Mascot.tsx       |   95.23 |    88.88 |     100 |     100 | 60-71             
+  Modal.tsx        |     100 |       50 |     100 |     100 | 15                
+  Navbar.tsx       |   90.24 |     90.9 |   81.25 |    92.1 | 78-79,91          
   ...wordField.tsx |      50 |       70 |   33.33 |   66.66 | 29                
+  Reveal.tsx       |     100 |    88.88 |     100 |     100 | 14                
   ...chFilters.tsx |    91.3 |       75 |     100 |   89.47 | 27-28             
+  ...ineReveal.tsx |    90.9 |    84.21 |     100 |    92.3 | 34-36             
   TextField.tsx    |     100 |    77.77 |     100 |     100 | 20,27             
-  Toast.tsx        |       0 |        0 |       0 |       0 | 12-25             
+  Tilt.tsx         |   86.95 |    84.21 |     100 |     100 | 15,28,45          
+  Toast.tsx        |   27.27 |        0 |   14.28 |   42.85 | 16-18,26          
  src/context       |   88.67 |    77.77 |   94.44 |    91.3 |                   
   AuthContext.tsx  |   83.33 |       75 |   88.88 |   81.81 | 14,29-31          
   ...eProvider.tsx |     100 |       50 |     100 |     100 | 18                
@@ -317,18 +330,18 @@ All files          |   80.37 |    82.26 |   73.54 |   82.22 |
   theme-context.ts |      90 |       90 |     100 |     100 | 22                
  src/hooks         |     100 |       96 |     100 |     100 |                   
   useAsyncData.ts  |     100 |    93.33 |     100 |     100 | 48                
- src/lib           |   71.42 |    78.26 |    87.5 |   72.91 |                   
+ src/lib           |   77.46 |    84.84 |   90.47 |   79.03 |                   
   authSchemas.ts   |     100 |       50 |     100 |     100 | 30                
   image.ts         |   38.46 |       50 |   33.33 |   38.09 | 24-38             
- src/pages         |   78.26 |     72.5 |   72.22 |   79.01 |                   
-  EventsPage.tsx   |   53.84 |    55.81 |   52.63 |      50 | 83-85,106-143     
+ src/pages         |   82.14 |    70.73 |   79.16 |   83.16 |                   
+  EventsPage.tsx   |   53.84 |    53.33 |   52.63 |      50 | 74-76,101-138     
   ...kingsPage.tsx |    91.3 |    84.21 |    92.3 |   94.73 | 95                
 -------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 80.37% ( 430/535 )
-Branches     : 82.26% ( 334/406 )
-Functions    : 73.54% ( 139/189 )
-Lines        : 82.22% ( 370/450 )
+Statements   : 85.73% ( 613/715 )
+Branches     : 85.1% ( 440/517 )
+Functions    : 82.07% ( 206/251 )
+Lines        : 88.32% ( 537/608 )
 ================================================================================
 ```
