@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import LoginPage from './LoginPage'
@@ -70,5 +70,23 @@ describe('LoginPage', () => {
 
     await userEvent.type(screen.getByLabelText(/email/i), 'asha@example.com')
     expect(screen.queryByText('Enter a valid email address')).not.toBeInTheDocument()
+  })
+
+  it('explains a slow first login while the server wakes up', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.mocked(authApi.login).mockReturnValue(new Promise(() => {}))
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderLogin()
+
+    await user.type(screen.getByLabelText(/email/i), 'asha@example.com')
+    await user.type(screen.getByLabelText(/password/i), 'secret123')
+    await user.click(screen.getByRole('button', { name: /log in/i }))
+    expect(screen.queryByText(/waking up/i)).not.toBeInTheDocument()
+
+    await act(async () => {
+      vi.advanceTimersByTime(4000)
+    })
+    expect(screen.getByText(/waking up/i)).toBeInTheDocument()
+    vi.useRealTimers()
   })
 })
