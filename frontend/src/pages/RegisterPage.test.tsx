@@ -15,7 +15,7 @@ function renderRegister() {
       <MemoryRouter initialEntries={['/register']}>
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/" element={<p>Events home</p>} />
+          <Route path="/events" element={<p>Events home</p>} />
         </Routes>
       </MemoryRouter>
     </AuthProvider>
