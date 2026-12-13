@@ -3,40 +3,42 @@ import { FIRST_VISIT_DELAY_MS, pickAppearance, type Appearance } from '../lib/ma
 import { prefersReducedMotion } from '../lib/motion'
 
 
-/** The kitten itself: an original SVG drawing; blinking and tail wagging are CSS animations in index.css. */
-function Kitten() {
+/** The robot itself: an original SVG drawing; antenna, eye scan, chest light and exhaust are CSS animations in index.css. */
+function Robot({ walking }: { walking: boolean }) {
   return (
     <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible drop-shadow-md">
-      <path className="mascot-tail" d="M70 82 C 94 80, 97 56, 85 47" fill="none" stroke="#f29a4a" strokeWidth="8" strokeLinecap="round" />
-      <ellipse cx="50" cy="79" rx="24" ry="17" fill="#f6a254" />
-      <ellipse cx="50" cy="83" rx="13" ry="10" fill="#fde7cf" />
-      <ellipse cx="39" cy="95" rx="7.5" ry="4.5" fill="#fbc58e" />
-      <ellipse cx="61" cy="95" rx="7.5" ry="4.5" fill="#fbc58e" />
-      <g className="mascot-head">
-        <polygon points="28,36 27,11 47,27" fill="#f6a254" />
-        <polygon points="72,36 73,11 53,27" fill="#f6a254" />
-        <polygon points="31,31 31,18 42,27" fill="#f9a8c0" />
-        <polygon points="69,31 69,18 58,27" fill="#f9a8c0" />
-        <circle cx="50" cy="46" r="24" fill="#f6a254" />
-        <path d="M44 25 q 6 5 12 0 M42 30 q 8 4 16 0" fill="none" stroke="#e0843a" strokeWidth="2" strokeLinecap="round" />
-        <g className="mascot-eye">
-          <ellipse cx="41" cy="46" rx="3.4" ry="4.4" fill="#2b2340" />
-          <ellipse cx="59" cy="46" rx="3.4" ry="4.4" fill="#2b2340" />
-          <circle cx="42.2" cy="44.4" r="1.2" fill="#fff" />
-          <circle cx="60.2" cy="44.4" r="1.2" fill="#fff" />
+      {walking && (
+        <g className="mascot-puff" fill="#a1a1aa">
+          <circle cx="16" cy="84" r="5" />
+          <circle cx="7" cy="78" r="3.5" />
         </g>
-        <circle cx="35" cy="54" r="3.6" fill="#f472b6" opacity="0.45" />
-        <circle cx="65" cy="54" r="3.6" fill="#f472b6" opacity="0.45" />
-        <path d="M47.5 52 h5 l-2.5 3 z" fill="#ec4899" />
-        <path d="M50 55 q -2.5 4 -5.5 1.5 M50 55 q 2.5 4 5.5 1.5" fill="none" stroke="#7c2d12" strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M30 52 h-9 M30 56 l-8 2 M70 52 h9 M70 56 l8 2" stroke="#7c2d12" strokeWidth="1" strokeLinecap="round" opacity="0.6" />
+      )}
+      <g className="mascot-antenna">
+        <line x1="50" y1="20" x2="50" y2="8" stroke="#52525b" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="50" cy="7" r="4" fill="#34d399" />
       </g>
+      <rect x="40" y="56" width="20" height="6" rx="2" fill="#52525b" />
+      <rect x="20" y="18" width="60" height="40" rx="14" fill="#a1a1aa" stroke="#3f3f46" strokeWidth="2" />
+      <circle cx="20" cy="38" r="4.5" fill="#52525b" />
+      <circle cx="80" cy="38" r="4.5" fill="#52525b" />
+      <rect x="28" y="27" width="44" height="19" rx="9.5" fill="#0a0a0a" />
+      <g className="mascot-eye">
+        <rect x="43" y="32" width="14" height="9" rx="4.5" fill="#34d399" />
+        <rect x="45" y="33.5" width="4" height="3" rx="1.5" fill="#d1fae5" />
+      </g>
+      <path d="M42 51 h16 M42 54 h16" stroke="#52525b" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="27" y="62" width="46" height="26" rx="9" fill="#a1a1aa" stroke="#3f3f46" strokeWidth="2" />
+      <circle className="mascot-core" cx="50" cy="74" r="4.5" fill="#34d399" />
+      <rect x="17" y="65" width="9" height="16" rx="4.5" fill="#71717a" />
+      <rect x="74" y="65" width="9" height="16" rx="4.5" fill="#71717a" />
+      <rect x="31" y="88" width="14" height="8" rx="4" fill="#3f3f46" />
+      <rect x="55" y="88" width="14" height="8" rx="4" fill="#3f3f46" />
     </svg>
   )
 }
 
 /**
- * A tiny kitten that now and then peeks up from the bottom of the screen or strolls across it, then leaves.
+ * A tiny iron robot that now and then peeks up from the bottom of the screen or clanks across it, then leaves.
  * Purely decorative: aria-hidden, ignores the pointer, sits below dialogs and toasts, and never shows for reduced motion.
  */
 export default function Mascot() {
@@ -72,8 +74,8 @@ export default function Mascot() {
       style={isPeek ? { left: `${current.position}%` } : undefined}
     >
       <div className={isPeek ? 'mascot-look h-full w-full' : 'mascot-hop h-full w-full'}>
-        {isPeek && <span className="mascot-heart">♥</span>}
-        <Kitten />
+        {isPeek && <span className="mascot-heart">✦</span>}
+        <Robot walking={!isPeek} />
       </div>
     </div>
   )

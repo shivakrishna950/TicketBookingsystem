@@ -1,4 +1,4 @@
-/** Scheduling for the kitten mascot: what it does next, where, and when it comes back. */
+/** Scheduling for the robot mascot: what it does next, where, and when it comes back. */
 
 export type MascotAct = 'peek' | 'walk'
 
