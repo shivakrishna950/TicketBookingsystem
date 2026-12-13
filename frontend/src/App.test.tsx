@@ -23,14 +23,14 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument()
   })
 
-  it('shows a branded 404 for unknown pages', () => {
+  it('shows a branded 404 for unknown pages', async () => {
     visit('/does-not-exist')
-    expect(screen.getByRole('heading', { name: /page not found/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /page not found/i })).toBeInTheDocument()
   })
 
-  it('serves the privacy policy and terms', () => {
+  it('serves the privacy policy and terms', async () => {
     visit('/privacy')
-    expect(screen.getByRole('heading', { level: 1, name: /privacy/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /privacy/i })).toBeInTheDocument()
   })
 
   it('has a skip to content link for keyboard users', () => {

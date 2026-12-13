@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { useAuth } from './context/auth-context'
@@ -8,11 +9,25 @@ import AppLayout from './components/AppLayout'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
-import EventsPage from './pages/EventsPage'
-import MyBookingsPage from './pages/MyBookingsPage'
-import LegalPage from './pages/LegalPage'
-import NotFoundPage from './pages/NotFoundPage'
 import Mascot from './components/Mascot'
+import { warmUpApi } from './api/warmup'
+
+// Logged-in and secondary pages load on demand, so the landing page downloads less code.
+const EventsPage = lazy(() => import('./pages/EventsPage'))
+const MyBookingsPage = lazy(() => import('./pages/MyBookingsPage'))
+const LegalPage = lazy(() => import('./pages/LegalPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+
+/** Shown while a page's code loads; shaped like a page, not a spinner. */
+function PageSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-6xl animate-pulse space-y-6 px-6 py-24" role="status" aria-label="Loading">
+      <div className="h-12 w-2/3 rounded-xl bg-subtle" />
+      <div className="h-6 w-1/2 rounded-lg bg-subtle" />
+      <div className="h-64 rounded-2xl bg-subtle" />
+    </div>
+  )
+}
 
 /** Login and register are only for visitors; logged-in users go straight to the events. */
 function GuestOnly({ children }: { children: React.ReactElement }) {
@@ -21,6 +36,9 @@ function GuestOnly({ children }: { children: React.ReactElement }) {
 }
 
 export default function App() {
+  // Start waking the API as soon as the site opens (see api/warmup.ts).
+  useEffect(warmUpApi, [])
+
   return (
     <ThemeProvider>
       <AuthProvider>
@@ -29,20 +47,36 @@ export default function App() {
             Skip to content
           </a>
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
-              <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
-              <Route path="/privacy" element={<LegalPage page="privacy" />} />
-              <Route path="/terms" element={<LegalPage page="terms" />} />
-              <Route element={<ProtectedRoute />}>
-                <Route element={<AppLayout />}>
-                  <Route path="/events" element={<EventsPage />} />
-                  <Route path="/bookings" element={<MyBookingsPage />} />
+            <Suspense fallback={<PageSkeleton />}>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route
+                  path="/login"
+                  element={
+                    <GuestOnly>
+                      <LoginPage />
+                    </GuestOnly>
+                  }
+                />
+                <Route
+                  path="/register"
+                  element={
+                    <GuestOnly>
+                      <RegisterPage />
+                    </GuestOnly>
+                  }
+                />
+                <Route path="/privacy" element={<LegalPage page="privacy" />} />
+                <Route path="/terms" element={<LegalPage page="terms" />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<AppLayout />}>
+                    <Route path="/events" element={<EventsPage />} />
+                    <Route path="/bookings" element={<MyBookingsPage />} />
+                  </Route>
                 </Route>
-              </Route>
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
           </BrowserRouter>
           <Mascot />
         </ToastProvider>

@@ -7,6 +7,7 @@ import { useZodForm } from '../hooks/useZodForm'
 import AuthLayout from '../components/AuthLayout'
 import TextField from '../components/TextField'
 import PasswordField from '../components/PasswordField'
+import SlowServerHint from '../components/SlowServerHint'
 
 export default function RegisterPage() {
   const { register } = useAuth()
@@ -44,6 +45,7 @@ export default function RegisterPage() {
           {submitting ? 'Creating account…' : 'Create account'}
           {!submitting && <ArrowRightIcon className="h-4 w-4 transition duration-300 group-hover:translate-x-0.5" weight="bold" />}
         </button>
+        <SlowServerHint busy={submitting} />
       </form>
       <p className="text-center body-6 text-muted">
         Already have an account?{' '}
