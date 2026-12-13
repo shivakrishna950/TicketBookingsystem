@@ -28,9 +28,9 @@ export default function ConfirmDialog({ title, message, confirmLabel, cancelLabe
 
   return (
     <Modal title={title} onClose={onClose}>
-      <p className="text-soft">{message}</p>
+      <p className="body-3 text-soft">{message}</p>
       {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">
+        <p role="alert" className="mt-4 rounded-xl bg-rose-500/10 p-3 body-6 text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

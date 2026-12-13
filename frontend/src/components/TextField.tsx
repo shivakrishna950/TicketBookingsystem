@@ -20,11 +20,11 @@ export default function TextField({ id, label, error, hint, icon, className = ''
         <input id={id} className={`input ${icon ? 'pl-10' : ''} ${className}`} {...input} />
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-rose-500">
+        <p id={`${id}-error`} className="mt-2 caption-4 text-rose-600 dark:text-rose-400">
           {error}
         </p>
       ) : (
-        hint && <p className="mt-1.5 text-xs text-muted">{hint}</p>
+        hint && <p className="mt-2 caption-5 text-muted">{hint}</p>
       )}
     </div>
   )

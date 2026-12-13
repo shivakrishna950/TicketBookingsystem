@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarCheck, IndianRupee, Ticket } from 'lucide-react'
+import { CalendarCheckIcon, CurrencyInrIcon, TicketIcon } from '@phosphor-icons/react'
 import type { Booking } from '../types'
 import { cancelBooking, listMyBookings } from '../api/bookings'
 import { canCancelBooking } from '../lib/eventRules'
@@ -36,24 +36,24 @@ export default function MyBookingsPage() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">My bookings</h1>
-        <p className="text-muted">Your tickets, past and upcoming. You can cancel any confirmed booking before the event starts.</p>
+        <h1 className="hero-text heading-4 sm:heading-3">My bookings</h1>
+        <p className="body-3 text-muted">Your tickets, past and upcoming. You can cancel any confirmed booking before the event starts.</p>
       </header>
 
       {bookings && bookings.length > 0 && (
         <dl className="grid grid-cols-3 gap-3">
           {[
-            { label: 'Upcoming', value: String(stats.upcoming), Icon: CalendarCheck, tint: 'from-brand-500 to-fuchsia-500' },
-            { label: 'Active tickets', value: String(stats.tickets), Icon: Ticket, tint: 'from-sky-500 to-cyan-500' },
-            { label: 'Total spent', value: formatAmount(stats.spent), Icon: IndianRupee, tint: 'from-emerald-500 to-teal-500' },
-          ].map(({ label, value, Icon, tint }) => (
+            { label: 'Upcoming', value: String(stats.upcoming), Icon: CalendarCheckIcon },
+            { label: 'Active tickets', value: String(stats.tickets), Icon: TicketIcon },
+            { label: 'Total spent', value: formatAmount(stats.spent), Icon: CurrencyInrIcon },
+          ].map(({ label, value, Icon }) => (
             <div key={label} className="card flex items-center gap-3 p-4">
-              <span className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md sm:flex ${tint}`} aria-hidden="true">
-                <Icon className="h-5 w-5" />
+              <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-accent sm:flex" aria-hidden="true">
+                <Icon className="h-5 w-5" weight="bold" />
               </span>
               <div className="min-w-0">
-                <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
-                <dd className="mt-0.5 truncate text-xl font-bold text-fg sm:text-2xl">{value}</dd>
+                <dt className="caption-4 uppercase tracking-wide text-muted">{label}</dt>
+                <dd className="mt-1 truncate font-mono heading-6 text-fg sm:heading-5">{value}</dd>
               </div>
             </div>
           ))}
@@ -69,10 +69,10 @@ export default function MyBookingsPage() {
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <EmptyState icon="🎫" title="No bookings yet">
+        <EmptyState icon={<TicketIcon />} title="No bookings yet">
           <p>
             When you book tickets they will appear here.{' '}
-            <Link to="/" className="font-medium text-brand-600 dark:text-brand-400 hover:underline">
+            <Link to="/events" className="body-4 text-accent hover:underline">
               Browse events
             </Link>
           </p>

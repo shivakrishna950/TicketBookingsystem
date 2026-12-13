@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react'
+import { CheckCircleIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { ToastContext, type ToastKind } from '../hooks/useToast'
 
 interface Toast {
@@ -7,7 +8,7 @@ interface Toast {
   message: string
 }
 
-/** Shows short-lived notifications in the corner of the screen. */
+/** Shows short lived notifications in the corner of the screen. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
 
@@ -22,13 +23,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 sm:items-end sm:pr-6" aria-live="polite">
         {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`pointer-events-auto w-full max-w-sm rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur ${
-              t.kind === 'success' ? 'border-emerald-500/30 bg-emerald-950/90 text-emerald-200' : 'border-rose-500/30 bg-rose-950/90 text-rose-200'
-            }`}
-          >
-            {t.kind === 'success' ? '✓ ' : '⚠ '}
+          <div key={t.id} className="pointer-events-auto flex w-full max-w-sm animate-fade-up items-start gap-3 rounded-xl border border-line-strong bg-elevated px-4 py-3 body-6 text-fg shadow-2xl shadow-black/30">
+            {t.kind === 'success' ? (
+              <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-accent" weight="fill" aria-hidden="true" />
+            ) : (
+              <WarningCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" weight="fill" aria-hidden="true" />
+            )}
             {t.message}
           </div>
         ))}

@@ -1,7 +1,7 @@
-import { Moon, Sun } from 'lucide-react'
+import { MoonIcon, SunIcon } from '@phosphor-icons/react'
 import { useTheme } from '../context/theme-context'
 
-/** Sun/moon button that switches between light and dark mode. */
+/** Sun/moon button that switches between light and dark mode; the icons rotate into each other. */
 export default function ThemeToggle({ className = '' }: { className?: string }) {
   const { theme, toggleTheme } = useTheme()
   const next = theme === 'dark' ? 'light' : 'dark'
@@ -11,10 +11,10 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
       onClick={toggleTheme}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
-      className={`relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-muted shadow-sm transition hover:text-fg hover:border-line-strong ${className}`}
+      className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted transition duration-300 hover:bg-subtle hover:text-fg active:scale-[0.98] ${className}`}
     >
-      <Sun className={`h-4 w-4 transition-all ${theme === 'dark' ? 'scale-0 rotate-90 opacity-0' : 'scale-100 rotate-0 opacity-100'}`} />
-      <Moon className={`absolute h-4 w-4 transition-all ${theme === 'dark' ? 'scale-100 rotate-0 opacity-100' : 'scale-0 -rotate-90 opacity-0'}`} />
+      <SunIcon className={`h-5 w-5 transition duration-500 ${theme === 'dark' ? 'rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100'}`} />
+      <MoonIcon className={`absolute h-5 w-5 transition duration-500 ${theme === 'dark' ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0'}`} />
     </button>
   )
 }

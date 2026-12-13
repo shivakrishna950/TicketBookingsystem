@@ -35,24 +35,24 @@ export default function AddSeatsDialog({ event, onClose, onSaved }: AddSeatsDial
   return (
     <Modal title={`Add seats · ${event.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <p className="text-sm text-muted">
-          Currently <span className="font-semibold text-fg">{event.seatsAvailable}</span> seats available.
+        <p className="body-6 text-muted">
+          Currently <span className="body-4 text-fg">{event.seatsAvailable}</span> seats available.
         </p>
         <div>
           <label htmlFor="seats-to-add" className="label">
             Seats to add
           </label>
           <input id="seats-to-add" type="number" min={1} step={1} className="input" value={value} onChange={(e) => setValue(e.target.value)} autoFocus />
-          <p className="mt-1 min-h-5 text-sm">
+          <p className="mt-2 min-h-5 caption-4">
             {value.trim() === '' ? null : valid ? (
-              <span className="text-emerald-700 dark:text-emerald-300">New total: {event.seatsAvailable + seats}</span>
+              <span className="text-accent">New total: {event.seatsAvailable + seats}</span>
             ) : (
               <span className="text-rose-600 dark:text-rose-400">Enter a whole number of at least 1</span>
             )}
           </p>
         </div>
         {error && (
-          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">
+          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 body-6 text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}

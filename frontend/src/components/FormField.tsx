@@ -18,11 +18,11 @@ export default function FormField({ id, label, error, hint, children, className 
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+        <p id={`${id}-error`} className="mt-2 caption-4 text-rose-600 dark:text-rose-400">
           {error}
         </p>
       ) : (
-        hint && <p className="mt-1 text-xs text-faint">{hint}</p>
+        hint && <p className="mt-2 caption-5 text-muted">{hint}</p>
       )}
     </div>
   )

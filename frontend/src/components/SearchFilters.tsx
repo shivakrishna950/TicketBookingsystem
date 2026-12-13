@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { CATEGORIES, type EventFilters } from '../types'
 import { formatCategory } from '../lib/format'
-import { Search, X } from 'lucide-react'
+import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
 
 const EMPTY: Required<EventFilters> = { q: '', category: '', from: '', to: '', minPrice: '', maxPrice: '' }
 
@@ -38,13 +38,13 @@ export default function SearchFilters({ onSearch }: { onSearch: (filters: EventF
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card space-y-4 p-4 sm:p-5" role="search">
+    <form onSubmit={handleSubmit} className="card space-y-4 p-4 sm:p-6" role="search">
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <label htmlFor="filter-q" className="sr-only">
             Search
           </label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden="true" />
+          <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden="true" />
           <input id="filter-q" className="input pl-10" placeholder="Search by event name or venue…" value={filters.q} onChange={set('q')} />
         </div>
         <div className="flex gap-2">
@@ -52,7 +52,7 @@ export default function SearchFilters({ onSearch }: { onSearch: (filters: EventF
             Search
           </button>
           <button type="button" className="btn-secondary flex-1 sm:flex-none" onClick={clear}>
-            <X className="h-4 w-4" aria-hidden="true" /> Clear
+            <XIcon className="h-4 w-4" aria-hidden="true" /> Clear
           </button>
         </div>
       </div>
@@ -98,7 +98,7 @@ export default function SearchFilters({ onSearch }: { onSearch: (filters: EventF
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+        <p role="alert" className="body-6 text-rose-600 dark:text-rose-400">
           {error}
         </p>
       )}

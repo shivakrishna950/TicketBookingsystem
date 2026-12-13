@@ -1,9 +1,11 @@
+import type { Icon } from '@phosphor-icons/react'
+import { MaskHappyIcon, MicrophoneStageIcon, MusicNotesIcon, SoccerBallIcon } from '@phosphor-icons/react'
 import type { Category } from '../types'
 
-/** Visual identity per category, shared by cards and badges. */
-export const categoryStyles: Record<Category, { badge: string; gradient: string; icon: string }> = {
-  CONCERT: { badge: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 ring-fuchsia-500/30', gradient: 'from-fuchsia-600 via-purple-600 to-indigo-700', icon: '🎸' },
-  CONFERENCE: { badge: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-sky-500/30', gradient: 'from-sky-600 via-cyan-600 to-teal-600', icon: '🎤' },
-  SPORTS: { badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-emerald-500/30', gradient: 'from-emerald-600 via-green-600 to-lime-600', icon: '🏟️' },
-  THEATRE: { badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-amber-500/30', gradient: 'from-amber-500 via-orange-600 to-rose-600', icon: '🎭' },
+/** Visual identity per category: a small coloured badge and an icon. Backgrounds stay flat. */
+export const categoryStyles: Record<Category, { badge: string; icon: Icon; tint: string }> = {
+  CONCERT: { badge: 'bg-violet-500/10 text-violet-700 ring-violet-500/25 dark:text-violet-300', icon: MusicNotesIcon, tint: 'text-violet-500' },
+  CONFERENCE: { badge: 'bg-sky-500/10 text-sky-700 ring-sky-500/25 dark:text-sky-300', icon: MicrophoneStageIcon, tint: 'text-sky-500' },
+  SPORTS: { badge: 'bg-brand-500/10 text-brand-700 ring-brand-500/25 dark:text-brand-300', icon: SoccerBallIcon, tint: 'text-brand-500' },
+  THEATRE: { badge: 'bg-amber-500/10 text-amber-700 ring-amber-500/25 dark:text-amber-300', icon: MaskHappyIcon, tint: 'text-amber-500' },
 }

@@ -45,7 +45,7 @@ function initialValues(event?: EventItem): FormValues {
 function validate(values: FormValues, isEdit: boolean): Errors {
   const errors: Errors = {}
   if (!values.code.trim()) errors.code = 'Event code is required'
-  else if (!/^[A-Za-z0-9_-]{2,30}$/.test(values.code.trim())) errors.code = 'Use 2-30 letters, numbers, "-" or "_"'
+  else if (!/^[A-Za-z0-9_-]{2,30}$/.test(values.code.trim())) errors.code = 'Use 2 to 30 letters, numbers, dashes or underscores'
   if (!values.name.trim()) errors.name = 'Name is required'
   if (!values.venue.trim()) errors.venue = 'Venue is required'
   if (!values.startsAt) errors.startsAt = 'Choose a date and time'
@@ -120,7 +120,7 @@ export default function EventFormDialog({ event, onClose, onSaved }: EventFormDi
   return (
     <Modal title={isEdit ? `Edit ${event!.name}` : 'Create a new event'} onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
-        <FormField id="event-code" label="Event code" error={errors.code} hint="Unique, e.g. CONC-010">
+        <FormField id="event-code" label="Event code" error={errors.code} hint="Must be unique, for example CONC-010">
           <input {...inputProps('code')} placeholder="CONC-010" />
         </FormField>
         <FormField id="event-category" label="Category">
@@ -145,8 +145,8 @@ export default function EventFormDialog({ event, onClose, onSaved }: EventFormDi
           <input {...inputProps('price')} type="number" min={0} step="0.01" inputMode="decimal" />
         </FormField>
         {isEdit ? (
-          <div className="rounded-xl bg-subtle p-3 text-xs text-muted">
-            <p className="font-medium text-soft">{event!.seatsAvailable} seats available</p>
+          <div className="rounded-xl bg-subtle p-3 caption-5 text-muted">
+            <p className="caption-4 text-soft">{event!.seatsAvailable} seats available</p>
             Use “Add seats” on the event card to release more.
           </div>
         ) : (
@@ -162,7 +162,7 @@ export default function EventFormDialog({ event, onClose, onSaved }: EventFormDi
         </FormField>
 
         {serverError && (
-          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300 sm:col-span-2">
+          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 body-6 text-rose-700 dark:text-rose-300 sm:col-span-2">
             {serverError}
           </p>
         )}

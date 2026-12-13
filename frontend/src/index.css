@@ -1,27 +1,44 @@
 @import 'tailwindcss';
 
+/*
+ * Design system: "iron and emerald". Rules come from the landing page design skill:
+ * one typeface (Geist, Geist Mono only for codes and numbers), flat backgrounds (gradients only on
+ * hero heading text), the approved dark surfaces, named text styles, spacing from a fixed scale,
+ * and one weighted easing curve for all motion.
+ */
+
 /* The "dark" class on <html> (set by ThemeProvider) enables dark: utilities. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
-  --color-accent-500: #ec4899;
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-fade-up: fade-up 0.5s ease-out both;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  /* One accent: emerald. "brand" is kept as the token name so components stay readable. */
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+
+  /* Motion: weighted, decelerating. Applies to every Tailwind transition by default. */
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.45, 0.05, 0.25, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 300ms;
+
+  --animate-float: float 6s cubic-bezier(0.45, 0.05, 0.25, 1) infinite alternate;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(var(--tw-rotate, 0)); }
-    50% { transform: translateY(-12px) rotate(var(--tw-rotate, 0)); }
+    from { transform: translateY(0) rotate(var(--tw-rotate, 0)); }
+    to { transform: translateY(-12px) rotate(var(--tw-rotate, 0)); }
   }
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(12px); }
+    from { opacity: 0; transform: translateY(24px); }
     to { opacity: 1; transform: translateY(0); }
   }
 }
@@ -42,71 +59,172 @@
   --color-soft: var(--soft);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
+  --color-accent: var(--accent);
 }
 
 :root {
-  --canvas: #f6f5fb;
+  --canvas: #f7f7f7;
   --surface: #ffffff;
   --elevated: #ffffff;
-  --subtle: #f1f0f7;
-  --subtle-2: #e7e5f0;
-  --line: #e4e2ee;
-  --line-strong: #cfcbe0;
-  --fg: #14112b;
-  --soft: #3b3757;
-  --muted: #66627f;
-  --faint: #9a96b0;
+  --subtle: #f0f0f0;
+  --subtle-2: #e6e6e6;
+  --line: #e3e3e3;
+  --line-strong: #c9c9c9;
+  --fg: #0a0a0a;
+  --soft: #333333;
+  --muted: #5c5c5c;
+  --faint: #8a8a8a;
+  --accent: #047857;
+  --hero-from: #000000;
+  --hero-to: #666666;
   color-scheme: light;
 }
 
+/* Only the approved dark surfaces: #000000, #181818, #1F1F1F, #272727, #313131. */
 .dark {
-  --canvas: #05040f;
-  --surface: rgb(20 18 38 / 0.72);
-  --elevated: #13112a;
-  --subtle: rgb(255 255 255 / 0.05);
-  --subtle-2: rgb(255 255 255 / 0.1);
-  --line: rgb(255 255 255 / 0.09);
-  --line-strong: rgb(255 255 255 / 0.18);
-  --fg: #f6f5ff;
-  --soft: #d4d1e8;
-  --muted: #9b97b5;
-  --faint: #6b6789;
+  --canvas: #000000;
+  --surface: #181818;
+  --elevated: #1f1f1f;
+  --subtle: #272727;
+  --subtle-2: #313131;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --fg: #fafafa;
+  --soft: #d4d4d4;
+  --muted: #a3a3a3;
+  --faint: #737373;
+  --accent: #34d399;
+  --hero-from: #ffffff;
+  --hero-to: #9b9b9b;
   color-scheme: dark;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply min-h-screen bg-canvas font-sans text-fg antialiased transition-colors duration-300;
   }
-  h1, h2, h3 {
-    @apply font-display tracking-tight;
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p, li, dd {
+    text-wrap: pretty;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-500;
   }
 }
 
-/* Reusable component classes (Tailwind v4 utilities so they can be combined with @apply). */
+/* Named text styles (skill B1). Every text element uses one of these. */
+@utility heading-1 { @apply text-6xl font-semibold tracking-tight; }
+@utility heading-2 { @apply text-5xl font-semibold tracking-tight; }
+@utility heading-3 { @apply text-4xl font-semibold tracking-tight; }
+@utility heading-4 { @apply text-3xl font-semibold tracking-tight; }
+@utility heading-5 { @apply text-2xl font-semibold tracking-tight; }
+@utility heading-6 { @apply text-xl font-semibold; }
+@utility title-1 { @apply text-xl font-medium; }
+@utility title-2 { @apply text-lg font-medium; }
+@utility title-3 { @apply text-base font-medium; }
+@utility title-4 { @apply text-sm font-medium; }
+@utility title-5 { @apply text-xs font-medium; }
+@utility body-1 { @apply text-base font-semibold; }
+@utility body-2 { @apply text-base font-medium; }
+@utility body-3 { @apply text-base font-normal; }
+@utility body-4 { @apply text-sm font-semibold; }
+@utility body-5 { @apply text-sm font-medium; }
+@utility body-6 { @apply text-sm font-normal; }
+@utility button-lg { @apply text-lg font-semibold; }
+@utility button-md { @apply text-base font-semibold; }
+@utility button-sm { @apply text-sm font-semibold; }
+@utility button-xsm { @apply text-xs font-semibold; }
+@utility caption-1 { @apply text-sm font-medium; }
+@utility caption-2 { @apply text-sm font-normal; }
+@utility caption-3 { @apply text-xs font-semibold; }
+@utility caption-4 { @apply text-xs font-medium; }
+@utility caption-5 { @apply text-xs font-normal; }
+
+/* Hero heading: the one place a gradient is allowed, and only on text. */
+@utility hero-text {
+  background-image: linear-gradient(to right, var(--hero-from), var(--hero-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Buttons: 8px by 12px padding, full state set (hover, active, focus, disabled). */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 button-md transition duration-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+}
+@utility btn-sm {
+  @apply btn button-sm;
 }
 @utility btn-primary {
-  @apply btn bg-gradient-to-r from-brand-600 to-accent-500 text-white shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 hover:brightness-110 active:scale-[0.98] disabled:hover:brightness-100 disabled:active:scale-100;
+  @apply btn bg-brand-500 text-black hover:bg-brand-400 disabled:hover:bg-brand-500;
 }
 @utility btn-secondary {
-  @apply btn border border-line bg-surface text-fg shadow-sm hover:border-line-strong hover:bg-subtle;
+  @apply btn border border-line bg-surface text-fg hover:border-line-strong hover:bg-subtle;
 }
 @utility btn-danger {
-  @apply btn border border-rose-500/30 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-300;
+  @apply btn border border-rose-500/30 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-300;
 }
 @utility input {
-  @apply w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-fg shadow-sm transition placeholder:text-faint focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 aria-invalid:border-rose-500/70 aria-invalid:focus:border-rose-500 aria-invalid:focus:ring-rose-500/15;
+  @apply w-full rounded-xl border border-line bg-surface px-3 py-2 body-3 text-fg transition duration-300 placeholder:text-faint focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/20 aria-invalid:border-rose-500/70 aria-invalid:focus:border-rose-500 aria-invalid:focus:ring-rose-500/15;
 }
 @utility label {
-  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted;
+  @apply mb-2 block caption-4 uppercase tracking-wide text-muted;
 }
 @utility card {
-  @apply rounded-2xl border border-line bg-surface shadow-sm shadow-black/[0.03] backdrop-blur dark:shadow-none;
+  @apply rounded-2xl border border-line bg-surface;
+}
+@utility eyebrow {
+  @apply caption-3 uppercase tracking-widest text-accent;
+}
+
+/* Scroll reveal (components/Reveal.tsx): rise 32px and fade in, once. */
+[data-revealed] {
+  transition: opacity 0.7s var(--ease-base), transform 0.7s var(--ease-base);
+}
+[data-revealed='false'] {
+  opacity: 0;
+  transform: translateY(32px);
+}
+
+/* Tagline reveal (components/TaglineReveal.tsx): each word goes from muted to full colour. */
+[data-tagline-word] {
+  color: var(--fg);
+  opacity: 0.3;
+  transition: opacity 0.6s var(--ease-base);
+}
+[data-tagline-word][data-active='true'] {
+  opacity: 1;
+}
+
+/* Mobile menu: links rise 24px and fade in one after another (60ms apart, 400ms cap). */
+.menu-link {
+  animation: menu-rise 0.4s var(--ease-base) both;
+  animation-delay: min(calc(var(--i, 0) * 60ms), 400ms);
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes menu-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-revealed='false'] {
+    transform: none;
+  }
+  .menu-link {
+    animation: none;
+  }
 }
 
 /*
@@ -117,12 +235,12 @@
   position: relative;
   transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), filter 0.6s;
+  transition: transform 0.6s var(--ease-base), filter 0.6s var(--ease-base);
   will-change: transform;
 }
 [data-tilt][data-tilting] {
-  transition: transform 0.12s ease-out, filter 0.3s;
-  filter: drop-shadow(0 25px 30px rgb(124 58 237 / 0.22));
+  transition: transform 0.2s var(--ease-base), filter 0.3s var(--ease-base);
+  filter: drop-shadow(0 24px 32px rgb(16 185 129 / 0.18));
 }
 .tilt-depth {
   transform: translateZ(var(--depth, 50px));
@@ -132,10 +250,9 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 255 255 / 0.28), transparent 55%);
+  background: rgb(255 255 255 / 0.05);
   opacity: 0;
-  transition: opacity 0.4s;
-  mix-blend-mode: soft-light;
+  transition: opacity 0.4s var(--ease-base);
 }
 [data-tilting] > .tilt-glare {
   opacity: 1;
@@ -148,30 +265,30 @@
 
 /* Kitten mascot (components/Mascot.tsx). */
 .mascot-peek {
-  animation: mascot-peek 7s ease-in-out both;
+  animation: mascot-peek 7s var(--ease-soft) both;
 }
 .mascot-walk-right {
-  animation: mascot-walk-right 15s linear both;
+  animation: mascot-walk-right 15s var(--ease-soft) both;
 }
 .mascot-walk-left {
-  animation: mascot-walk-left 15s linear both;
+  animation: mascot-walk-left 15s var(--ease-soft) both;
 }
 .mascot-hop {
-  animation: mascot-hop 0.45s ease-in-out infinite alternate;
+  animation: mascot-hop 0.45s var(--ease-soft) infinite alternate;
 }
 .mascot-look {
-  animation: mascot-look 7s ease-in-out both;
+  animation: mascot-look 7s var(--ease-soft) both;
   transform-origin: 50% 100%;
 }
 .mascot-tail {
   transform-box: view-box;
   transform-origin: 70px 82px;
-  animation: mascot-wag 1.1s ease-in-out infinite alternate;
+  animation: mascot-wag 1.1s var(--ease-soft) infinite alternate;
 }
 .mascot-eye {
   transform-box: fill-box;
   transform-origin: center;
-  animation: mascot-blink 3.6s infinite;
+  animation: mascot-blink 3.6s var(--ease-soft) infinite;
 }
 .mascot-heart {
   position: absolute;
@@ -180,7 +297,7 @@
   color: #ec4899;
   font-size: 1.1rem;
   opacity: 0;
-  animation: mascot-heart 7s ease-out both;
+  animation: mascot-heart 7s var(--ease-base) both;
 }
 @keyframes mascot-peek {
   0% { transform: translateY(110%); }

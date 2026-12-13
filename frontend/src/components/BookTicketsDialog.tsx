@@ -44,8 +44,8 @@ export default function BookTicketsDialog({ event, onClose, onBooked }: BookTick
 
   return (
     <Modal title={`Book tickets · ${event.name}`} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        <div className="rounded-xl bg-subtle p-4 text-sm text-soft">
+      <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+        <div className="rounded-xl bg-subtle p-4 body-6 text-soft">
           <p>{formatDateTime(event.startsAt)}</p>
           <p>{event.venue}</p>
           <p className="mt-1 text-muted">
@@ -58,7 +58,7 @@ export default function BookTicketsDialog({ event, onClose, onBooked }: BookTick
             Number of tickets
           </label>
           <div className="flex items-center gap-2">
-            <button type="button" className="btn-secondary h-10 w-10 p-0 text-lg" aria-label="Decrease tickets" disabled={!(tickets > 1)} onClick={() => step(-1)}>
+            <button type="button" className="btn-secondary h-10 w-10 p-0 button-lg" aria-label="Decrease tickets" disabled={!(tickets > 1)} onClick={() => step(-1)}>
               −
             </button>
             <input
@@ -70,13 +70,13 @@ export default function BookTicketsDialog({ event, onClose, onBooked }: BookTick
               step={1}
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              className="input h-10 w-24 text-center text-base"
+              className="input h-10 w-24 text-center font-mono"
               aria-invalid={error !== null}
               aria-describedby="tickets-error"
             />
             <button
               type="button"
-              className="btn-secondary h-10 w-10 p-0 text-lg"
+              className="btn-secondary h-10 w-10 p-0 button-lg"
               aria-label="Increase tickets"
               disabled={!(tickets < event.seatsAvailable)}
               onClick={() => step(1)}
@@ -84,18 +84,18 @@ export default function BookTicketsDialog({ event, onClose, onBooked }: BookTick
               +
             </button>
           </div>
-          <p id="tickets-error" className="mt-1 min-h-5 text-sm text-rose-600 dark:text-rose-400">
+          <p id="tickets-error" className="mt-2 min-h-5 caption-4 text-rose-600 dark:text-rose-400">
             {error}
           </p>
         </div>
 
         <div className="flex items-center justify-between rounded-xl border border-line p-4">
-          <span className="text-muted">Total</span>
-          <span className="text-2xl font-bold text-fg">{error ? '—' : formatPrice(event.price * tickets)}</span>
+          <span className="body-5 text-muted">Total</span>
+          <span className="font-mono heading-5 text-fg">{error ? '—' : formatPrice(event.price * tickets)}</span>
         </div>
 
         {serverError && (
-          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">
+          <p role="alert" className="rounded-xl bg-rose-500/10 p-3 body-6 text-rose-700 dark:text-rose-300">
             {serverError}
           </p>
         )}

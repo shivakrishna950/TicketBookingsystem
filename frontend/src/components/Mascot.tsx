@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type AnimationEvent } from 'react'
 import { FIRST_VISIT_DELAY_MS, pickAppearance, type Appearance } from '../lib/mascot'
+import { prefersReducedMotion } from '../lib/motion'
 
-const prefersReducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** The kitten itself: an original SVG drawing; blinking and tail wagging are CSS animations in index.css. */
 function Kitten() {
