@@ -158,7 +158,7 @@ Both apps also have `npm run lint` (oxlint, warnings fail the build) and `npm ru
 | Suite | Result | Line coverage |
 |---|---|---|
 | Backend: Jest + Supertest, real PostgreSQL | **130 / 130 passed** | 98.03% |
-| Frontend: Vitest + React Testing Library | **125 / 125 passed** | 88.32% |
+| Frontend: Vitest + React Testing Library | **131 / 131 passed** | 88.71% |
 
 The full output, including per-file coverage, is in **[docs/TEST_REPORT.md](docs/TEST_REPORT.md)**.
 
@@ -208,6 +208,11 @@ The API and database run on **Render** (defined in [`render.yaml`](render.yaml))
 2. Set **Root Directory** to `frontend`. Vercel detects Vite.
 3. Deploy. `frontend/vercel.json` forwards every `/api/*` request to the Render API, so the browser only talks to the Vercel domain and no CORS setup is needed. If your Render URL differs, change the destination in `vercel.json`.
 4. Optional: set `VITE_API_URL` = `https://<your-service>.onrender.com` to make the browser call Render directly instead. In that case, also set `CORS_ORIGIN` on `eventra-api` to the Vercel URL.
+
+**Faster first loads.** Three things hide the free tier's cold start:
+- [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) pings `/api/health` every 10 minutes, so the API rarely falls asleep. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab.
+- Opening any page sends one warm-up request to `/api/health`, so a sleeping API starts waking before the user submits a form.
+- Login and register explain the wait ("Waking up the server…") if a request takes more than 4 seconds, and the logged-in pages are code-split with `React.lazy`, so the landing page downloads less JavaScript.
 
 > Free-tier notes: a free Render web service sleeps after 15 minutes without traffic, so the first request can take up to about a minute. Render's free PostgreSQL expires after 30 days. For longer hosting, point `DATABASE_URL` at another PostgreSQL provider such as Neon.
 

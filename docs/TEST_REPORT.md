@@ -5,7 +5,7 @@ Generated on 2026-12-13 by running the suites locally against PostgreSQL 16.
 | Suite | Tool | Result | Line coverage |
 |---|---|---|---|
 | Backend (API, integration tests on a real PostgreSQL test DB) | Jest + Supertest | **130 / 130 passed** (13 suites) | 98.03% |
-| Frontend (components, pages, logic) | Vitest + React Testing Library | **125 / 125 passed** (30 files) | 88.32% |
+| Frontend (components, pages, logic) | Vitest + React Testing Library | **131 / 131 passed** (32 files) | 88.71% |
 
 These are the same commands the CI pipeline runs on every push. To regenerate:
 
@@ -297,7 +297,7 @@ RUN  v5.1.2 /home/user/eventra/frontend
  ✓ src/lib/tilt.test.ts (4 tests) 6ms
 
  Test Files  30 passed (30)
-      Tests  125 passed (125)
+      Tests  131 passed (131)
    Start at  04:08:21
    Duration  17.60s (import 40%, environment 31%, tests 16%, setup 9%, worker 2%, transform 1%)
 
